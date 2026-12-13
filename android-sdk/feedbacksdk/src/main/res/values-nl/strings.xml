@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Gekopieerd</string>
     <string name="sdk_copy">Kopiëren</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Open</string>
+    <string name="sdk_status_in_progress">In behandeling</string>
+    <string name="sdk_status_resolved">Opgelost</string>
+    <string name="sdk_status_closed">Gesloten</string>
+    <string name="sdk_status_new">Nieuw</string>
+    <string name="sdk_status_acknowledged">Ontvangen</string>
+    <string name="sdk_priority_low">Laag</string>
+    <string name="sdk_priority_medium">Gemiddeld</string>
+    <string name="sdk_priority_high">Hoog</string>
+    <string name="sdk_priority_critical">Kritiek</string>
+    <string name="sdk_category_general">Algemeen</string>
+    <string name="sdk_category_bug_report">Bugmelding</string>
+    <string name="sdk_category_feature_request">Functieverzoek</string>
+    <string name="sdk_category_suggestion">Suggestie</string>
+    <string name="sdk_category_complaint">Klacht</string>
+    <string name="sdk_you">U</string>
+    <string name="sdk_updated_time">Bijgewerkt %1$s</string>
+    <string name="sdk_opened_time">Geopend %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Controleer uw verbinding en probeer het opnieuw.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d reactie</item>
+        <item quantity="other">%d reacties</item>
+    </plurals>
 </resources>

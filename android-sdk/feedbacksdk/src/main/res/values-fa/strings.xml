@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">کپی شد</string>
     <string name="sdk_copy">کپی</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">باز</string>
+    <string name="sdk_status_in_progress">در حال انجام</string>
+    <string name="sdk_status_resolved">حل‌شده</string>
+    <string name="sdk_status_closed">بسته</string>
+    <string name="sdk_status_new">جدید</string>
+    <string name="sdk_status_acknowledged">دریافت‌شده</string>
+    <string name="sdk_priority_low">کم</string>
+    <string name="sdk_priority_medium">متوسط</string>
+    <string name="sdk_priority_high">زیاد</string>
+    <string name="sdk_priority_critical">بحرانی</string>
+    <string name="sdk_category_general">عمومی</string>
+    <string name="sdk_category_bug_report">گزارش اشکال</string>
+    <string name="sdk_category_feature_request">درخواست ویژگی</string>
+    <string name="sdk_category_suggestion">پیشنهاد</string>
+    <string name="sdk_category_complaint">شکایت</string>
+    <string name="sdk_you">شما</string>
+    <string name="sdk_updated_time">به‌روزرسانی %1$s</string>
+    <string name="sdk_opened_time">باز شده %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">اتصال خود را بررسی کنید و دوباره امتحان کنید.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d پاسخ</item>
+        <item quantity="other">%d پاسخ</item>
+    </plurals>
 </resources>

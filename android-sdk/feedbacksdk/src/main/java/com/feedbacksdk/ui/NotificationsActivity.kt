@@ -22,6 +22,8 @@ import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.StatusBanner
 import com.feedbacksdk.internal.UnreadStore
 import com.feedbacksdk.internal.applySystemBarInsets
+import com.feedbacksdk.internal.relativeTime
+import com.feedbacksdk.internal.resolveThemeColor
 import com.feedbacksdk.models.Announcement
 import com.feedbacksdk.models.Notification
 import androidx.core.view.ViewCompat
@@ -472,13 +474,10 @@ class NotificationsActivity : AppCompatActivity() {
         private fun bindNotif(holder: NotifVH, n: Notification) {
             holder.tvTitle.text = n.title
             holder.tvBody.text = n.message
-            holder.tvTime.text = formatTime(n.createdAt)
+            holder.tvTime.text = relativeTime(n.createdAt)
             holder.unreadDot.visibility = if (n.isRead) View.INVISIBLE else View.VISIBLE
 
-            // Bold title for unread
-            holder.tvTitle.setTypeface(null,
-                if (n.isRead) android.graphics.Typeface.NORMAL else android.graphics.Typeface.BOLD)
-            holder.itemView.alpha = if (n.isRead) 0.72f else 1f
+            styleRead(holder, unread = !n.isRead)
 
             // Icon based on notification type hint from title/link
             val iconRes = iconForNotification(n)
@@ -496,13 +495,11 @@ class NotificationsActivity : AppCompatActivity() {
         private fun bindAnnouncement(holder: NotifVH, a: Announcement) {
             holder.tvTitle.text = a.title
             holder.tvBody.text = a.body
-            holder.tvTime.text = formatTime(a.createdAt)
+            holder.tvTime.text = relativeTime(a.createdAt)
             val seenAt = UnreadStore.lastAnnouncementSeenAt()
             val unread = seenAt == null || a.createdAt > seenAt
             holder.unreadDot.visibility = if (unread) View.VISIBLE else View.INVISIBLE
-            holder.tvTitle.setTypeface(null,
-                if (unread) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-            holder.itemView.alpha = if (unread) 1f else 0.72f
+            styleRead(holder, unread)
             holder.ivIcon.setImageResource(R.drawable.sdk_ic_megaphone)
             holder.itemView.setOnClickListener { handleAnnouncementClick(a) }
             holder.itemView.contentDescription = buildString {
@@ -511,6 +508,21 @@ class NotificationsActivity : AppCompatActivity() {
                 append(". ")
                 append(a.body)
             }
+        }
+
+        /**
+         * Unread rows get a bold title and a faint brand tint; read rows stay
+         * at full opacity (dimming them hurt contrast) with a regular title.
+         */
+        private fun styleRead(holder: NotifVH, unread: Boolean) {
+            val ctx = holder.itemView.context
+            holder.tvTitle.setTypeface(null,
+                if (unread) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            val surface = ctx.resolveThemeColor(com.google.android.material.R.attr.colorSurface)
+            val tint = ctx.resolveThemeColor(com.google.android.material.R.attr.colorPrimaryContainer)
+            (holder.itemView as androidx.cardview.widget.CardView).setCardBackgroundColor(
+                if (unread) androidx.core.graphics.ColorUtils.blendARGB(surface, tint, 0.4f) else surface
+            )
         }
 
         private fun iconForNotification(n: Notification): Int {
@@ -524,25 +536,5 @@ class NotificationsActivity : AppCompatActivity() {
         }
 
         override fun getItemCount(): Int = rows.size
-    }
-
-    companion object {
-        internal fun formatTime(dateStr: String): String {
-            return try {
-                val input = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-                input.timeZone = java.util.TimeZone.getTimeZone("UTC")
-                val date = input.parse(dateStr.substringBefore('.'))?.time ?: return dateStr
-                val diff = System.currentTimeMillis() - date
-                when {
-                    diff < 60_000 -> "Just now"
-                    diff < 3_600_000 -> "${diff / 60_000}m ago"
-                    diff < 86_400_000 -> "${diff / 3_600_000}h ago"
-                    diff < 7L * 86_400_000 -> "${diff / 86_400_000}d ago"
-                    else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(date))
-                }
-            } catch (_: Exception) {
-                dateStr.substringBefore('T')
-            }
-        }
     }
 }

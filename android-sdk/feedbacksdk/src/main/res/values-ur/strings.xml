@@ -145,4 +145,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">کاپی ہو گئی</string>
     <string name="sdk_copy">کاپی کریں</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">کھلا</string>
+    <string name="sdk_status_in_progress">جاری ہے</string>
+    <string name="sdk_status_resolved">حل ہو گیا</string>
+    <string name="sdk_status_closed">بند</string>
+    <string name="sdk_status_new">نیا</string>
+    <string name="sdk_status_acknowledged">موصول ہو گیا</string>
+    <string name="sdk_priority_low">کم</string>
+    <string name="sdk_priority_medium">درمیانہ</string>
+    <string name="sdk_priority_high">زیادہ</string>
+    <string name="sdk_priority_critical">انتہائی اہم</string>
+    <string name="sdk_category_general">عمومی</string>
+    <string name="sdk_category_bug_report">بگ رپورٹ</string>
+    <string name="sdk_category_feature_request">فیچر کی درخواست</string>
+    <string name="sdk_category_suggestion">تجویز</string>
+    <string name="sdk_category_complaint">شکایت</string>
+    <string name="sdk_you">آپ</string>
+    <string name="sdk_updated_time">اپ ڈیٹ کیا گیا %1$s</string>
+    <string name="sdk_opened_time">کھولا گیا %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d جواب</item>
+        <item quantity="other">%d جوابات</item>
+    </plurals>
 </resources>

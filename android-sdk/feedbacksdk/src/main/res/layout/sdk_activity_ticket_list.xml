@@ -34,7 +34,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingHorizontal="16dp"
-            android:paddingTop="8dp"
+            android:paddingTop="12dp"
             android:paddingBottom="96dp"
             tools:itemCount="3"
             tools:listitem="@layout/sdk_item_ticket" />
@@ -106,6 +106,15 @@
             app:drawableTint="?attr/colorPrimary" />
 
     </LinearLayout>
+
+    <!-- First-load failure -->
+    <include
+        android:id="@+id/errorState"
+        layout="@layout/sdk_view_error_state"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
     <!-- Login prompt — shown when user is not authenticated -->
     <LinearLayout

@@ -48,8 +48,10 @@
                 style="@style/Widget.FeedbackSDK.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:id="@+id/tilTitle"
                 android:layout_marginBottom="12dp"
-                android:hint="@string/sdk_title">
+                android:hint="@string/sdk_title"
+                app:placeholderText="@string/sdk_title_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editTitle"
@@ -65,8 +67,10 @@
                 style="@style/Widget.FeedbackSDK.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:id="@+id/tilDescription"
                 android:layout_marginBottom="20dp"
-                android:hint="@string/sdk_description">
+                android:hint="@string/sdk_description"
+                app:placeholderText="@string/sdk_description_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editDescription"
@@ -100,7 +104,12 @@
                     style="@style/Widget.FeedbackSDK.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Low" />
+                    android:text="@string/sdk_priority_low"
+                    app:checkedIconVisible="false"
+                    app:chipIcon="@drawable/sdk_dot"
+                    app:chipIconVisible="true"
+                    app:chipIconSize="10dp"
+                    app:iconStartPadding="6dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipMedium"
@@ -108,21 +117,36 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Medium" />
+                    android:text="@string/sdk_priority_medium"
+                    app:checkedIconVisible="false"
+                    app:chipIcon="@drawable/sdk_dot"
+                    app:chipIconVisible="true"
+                    app:chipIconSize="10dp"
+                    app:iconStartPadding="6dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipHigh"
                     style="@style/Widget.FeedbackSDK.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="High" />
+                    android:text="@string/sdk_priority_high"
+                    app:checkedIconVisible="false"
+                    app:chipIcon="@drawable/sdk_dot"
+                    app:chipIconVisible="true"
+                    app:chipIconSize="10dp"
+                    app:iconStartPadding="6dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCritical"
                     style="@style/Widget.FeedbackSDK.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Critical" />
+                    android:text="@string/sdk_priority_critical"
+                    app:checkedIconVisible="false"
+                    app:chipIcon="@drawable/sdk_dot"
+                    app:chipIconVisible="true"
+                    app:chipIconSize="10dp"
+                    app:iconStartPadding="6dp" />
             </com.google.android.material.chip.ChipGroup>
 
             <TextView

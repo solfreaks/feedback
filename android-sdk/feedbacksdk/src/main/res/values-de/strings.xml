@@ -145,4 +145,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Kopiert</string>
     <string name="sdk_copy">Kopieren</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Offen</string>
+    <string name="sdk_status_in_progress">In Bearbeitung</string>
+    <string name="sdk_status_resolved">Gelöst</string>
+    <string name="sdk_status_closed">Geschlossen</string>
+    <string name="sdk_status_new">Neu</string>
+    <string name="sdk_status_acknowledged">Erhalten</string>
+    <string name="sdk_priority_low">Niedrig</string>
+    <string name="sdk_priority_medium">Mittel</string>
+    <string name="sdk_priority_high">Hoch</string>
+    <string name="sdk_priority_critical">Kritisch</string>
+    <string name="sdk_category_general">Allgemein</string>
+    <string name="sdk_category_bug_report">Fehlerbericht</string>
+    <string name="sdk_category_feature_request">Funktionswunsch</string>
+    <string name="sdk_category_suggestion">Vorschlag</string>
+    <string name="sdk_category_complaint">Beschwerde</string>
+    <string name="sdk_you">Du</string>
+    <string name="sdk_updated_time">Aktualisiert %1$s</string>
+    <string name="sdk_opened_time">Eröffnet %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Überprüfe deine Verbindung und versuche es erneut.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d Antwort</item>
+        <item quantity="other">%d Antworten</item>
+    </plurals>
 </resources>

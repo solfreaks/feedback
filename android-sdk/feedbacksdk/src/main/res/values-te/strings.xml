@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">కాపీ అయింది</string>
     <string name="sdk_copy">కాపీ చేయి</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">తెరిచి ఉంది</string>
+    <string name="sdk_status_in_progress">ప్రోగ్రెస్‌లో ఉంది</string>
+    <string name="sdk_status_resolved">పరిష్కరించబడింది</string>
+    <string name="sdk_status_closed">మూసివేయబడింది</string>
+    <string name="sdk_status_new">కొత్తది</string>
+    <string name="sdk_status_acknowledged">స్వీకరించబడింది</string>
+    <string name="sdk_priority_low">తక్కువ</string>
+    <string name="sdk_priority_medium">మధ్యస్థం</string>
+    <string name="sdk_priority_high">ఎక్కువ</string>
+    <string name="sdk_priority_critical">క్లిష్టమైనది</string>
+    <string name="sdk_category_general">సాధారణం</string>
+    <string name="sdk_category_bug_report">బగ్ రిపోర్ట్</string>
+    <string name="sdk_category_feature_request">ఫీచర్ అభ్యర్థన</string>
+    <string name="sdk_category_suggestion">సూచన</string>
+    <string name="sdk_category_complaint">ఫిర్యాదు</string>
+    <string name="sdk_you">మీరు</string>
+    <string name="sdk_updated_time">అప్‌డేట్ చేయబడింది %1$s</string>
+    <string name="sdk_opened_time">తెరవబడింది %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">మీ కనెక్షన్‌ను చెక్ చేసి, మళ్లీ ట్రై చేయండి.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d ప్రత్యుత్తరం</item>
+        <item quantity="other">%d ప్రత్యుత్తరాలు</item>
+    </plurals>
 </resources>

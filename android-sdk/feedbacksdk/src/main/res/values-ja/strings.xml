@@ -138,4 +138,28 @@
     <!-- Clipboard -->
     <string name="sdk_copied">コピーしました</string>
     <string name="sdk_copy">コピー</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">未対応</string>
+    <string name="sdk_status_in_progress">対応中</string>
+    <string name="sdk_status_resolved">解決済み</string>
+    <string name="sdk_status_closed">クローズ</string>
+    <string name="sdk_status_new">新規</string>
+    <string name="sdk_status_acknowledged">確認済み</string>
+    <string name="sdk_priority_low">低</string>
+    <string name="sdk_priority_medium">中</string>
+    <string name="sdk_priority_high">高</string>
+    <string name="sdk_priority_critical">緊急</string>
+    <string name="sdk_category_general">一般</string>
+    <string name="sdk_category_bug_report">不具合の報告</string>
+    <string name="sdk_category_feature_request">機能のリクエスト</string>
+    <string name="sdk_category_suggestion">提案</string>
+    <string name="sdk_category_complaint">苦情</string>
+    <string name="sdk_you">あなた</string>
+    <string name="sdk_updated_time">%1$sに更新</string>
+    <string name="sdk_opened_time">%1$sに作成</string>
+    <string name="sdk_couldnt_load_subtitle">接続を確認して、もう一度お試しください。</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="other">%d件の返信</item>
+    </plurals>
 </resources>

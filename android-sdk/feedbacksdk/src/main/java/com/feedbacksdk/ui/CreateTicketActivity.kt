@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -15,11 +16,14 @@ import com.feedbacksdk.R
 import com.feedbacksdk.internal.DraftStore
 import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.applySystemBarInsets
+import com.feedbacksdk.internal.priorityColor
 import com.feedbacksdk.internal.uriToCacheFile
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
 import java.io.File
@@ -74,6 +78,17 @@ class CreateTicketActivity : AppCompatActivity() {
         rvAttachments = findViewById(R.id.rvAttachments)
         progressBar = findViewById(R.id.progressBar)
 
+        // Each priority chip carries its priority color as a leading dot.
+        mapOf(R.id.chipLow to "low", R.id.chipMedium to "medium", R.id.chipHigh to "high", R.id.chipCritical to "critical")
+            .forEach { (id, p) ->
+                findViewById<Chip>(id).chipIconTint = android.content.res.ColorStateList.valueOf(priorityColor(p))
+            }
+
+        val tilTitle = findViewById<TextInputLayout>(R.id.tilTitle)
+        val tilDescription = findViewById<TextInputLayout>(R.id.tilDescription)
+        editTitle.doAfterTextChanged { tilTitle.error = null }
+        editDescription.doAfterTextChanged { tilDescription.error = null }
+
         pendingAdapter = PendingAttachmentAdapter(pendingFiles) { index ->
             pendingFiles.removeAt(index)
             refreshAttachments()
@@ -114,11 +129,13 @@ class CreateTicketActivity : AppCompatActivity() {
         val description = editDescription.text?.toString()?.trim() ?: ""
 
         if (title.isEmpty()) {
-            editTitle.error = getString(R.string.sdk_error_title_required)
+            findViewById<TextInputLayout>(R.id.tilTitle).error = getString(R.string.sdk_error_title_required)
+            editTitle.requestFocus()
             return
         }
         if (description.isEmpty()) {
-            editDescription.error = getString(R.string.sdk_error_desc_required)
+            findViewById<TextInputLayout>(R.id.tilDescription).error = getString(R.string.sdk_error_desc_required)
+            editDescription.requestFocus()
             return
         }
 

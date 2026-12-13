@@ -138,4 +138,30 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Copiat</string>
     <string name="sdk_copy">Copiați</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Deschis</string>
+    <string name="sdk_status_in_progress">În curs</string>
+    <string name="sdk_status_resolved">Rezolvat</string>
+    <string name="sdk_status_closed">Închis</string>
+    <string name="sdk_status_new">Nou</string>
+    <string name="sdk_status_acknowledged">Confirmat</string>
+    <string name="sdk_priority_low">Scăzută</string>
+    <string name="sdk_priority_medium">Medie</string>
+    <string name="sdk_priority_high">Ridicată</string>
+    <string name="sdk_priority_critical">Critică</string>
+    <string name="sdk_category_general">General</string>
+    <string name="sdk_category_bug_report">Raport de eroare</string>
+    <string name="sdk_category_feature_request">Solicitare de funcție</string>
+    <string name="sdk_category_suggestion">Sugestie</string>
+    <string name="sdk_category_complaint">Reclamație</string>
+    <string name="sdk_you">Tu</string>
+    <string name="sdk_updated_time">Actualizat %1$s</string>
+    <string name="sdk_opened_time">Deschis %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Verifică conexiunea și încearcă din nou.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d răspuns</item>
+        <item quantity="few">%d răspunsuri</item>
+        <item quantity="other">%d de răspunsuri</item>
+    </plurals>
 </resources>

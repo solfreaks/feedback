@@ -138,4 +138,28 @@
     <!-- Clipboard -->
     <string name="sdk_copied">คัดลอกแล้ว</string>
     <string name="sdk_copy">คัดลอก</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">เปิด</string>
+    <string name="sdk_status_in_progress">กำลังดำเนินการ</string>
+    <string name="sdk_status_resolved">แก้ไขแล้ว</string>
+    <string name="sdk_status_closed">ปิดแล้ว</string>
+    <string name="sdk_status_new">ใหม่</string>
+    <string name="sdk_status_acknowledged">รับทราบแล้ว</string>
+    <string name="sdk_priority_low">ต่ำ</string>
+    <string name="sdk_priority_medium">ปานกลาง</string>
+    <string name="sdk_priority_high">สูง</string>
+    <string name="sdk_priority_critical">วิกฤต</string>
+    <string name="sdk_category_general">ทั่วไป</string>
+    <string name="sdk_category_bug_report">รายงานข้อบกพร่อง</string>
+    <string name="sdk_category_feature_request">ขอฟีเจอร์</string>
+    <string name="sdk_category_suggestion">ข้อเสนอแนะ</string>
+    <string name="sdk_category_complaint">ข้อร้องเรียน</string>
+    <string name="sdk_you">คุณ</string>
+    <string name="sdk_updated_time">อัปเดต %1$s</string>
+    <string name="sdk_opened_time">เปิดเมื่อ %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="other">%d การตอบกลับ</item>
+    </plurals>
 </resources>

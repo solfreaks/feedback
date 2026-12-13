@@ -5,10 +5,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
-import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -30,9 +28,16 @@ import com.feedbacksdk.internal.ConnectivityMonitor
 import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.StatusBanner
 import com.feedbacksdk.internal.UnreadStore
+import com.feedbacksdk.internal.AttachmentGallery
+import com.feedbacksdk.internal.MessageBinder
 import com.feedbacksdk.internal.applySystemBarInsets
-import com.feedbacksdk.internal.resolveThemeColor
-import com.feedbacksdk.internal.statusColor
+import com.feedbacksdk.internal.bindNeutralPill
+import com.feedbacksdk.internal.bindStars
+import com.feedbacksdk.internal.bindStatusPill
+import com.feedbacksdk.internal.categoryLabel
+import com.feedbacksdk.internal.ratingLabel
+import com.feedbacksdk.internal.relativeTime
+import com.feedbacksdk.internal.uriToCacheFile
 import com.feedbacksdk.models.Attachment
 import com.feedbacksdk.models.FeedbackDetail
 import com.feedbacksdk.models.FeedbackReply
@@ -47,31 +52,37 @@ class FeedbackDetailActivity : AppCompatActivity() {
 
     private lateinit var stars: List<ImageView>
     private lateinit var starsRow: LinearLayout
+    private lateinit var tvRatingLabel: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvCategory: TextView
     private lateinit var tvDate: TextView
     private lateinit var tvComment: TextView
+    private lateinit var commentDivider: View
     private lateinit var tvAttachmentsHeader: TextView
-    private lateinit var rvAttachments: RecyclerView
+    private lateinit var attachmentsContainer: LinearLayout
     private lateinit var repliesContainer: LinearLayout
     private lateinit var emptyReplies: View
     private lateinit var progressBar: View
+    private lateinit var errorState: View
     private lateinit var contentScroll: NestedScrollView
+    private var hasLoaded = false
 
     private lateinit var replyComposer: LinearLayout
     private lateinit var editReply: TextInputEditText
-    private lateinit var btnAttach: ImageView
-    private lateinit var btnSendReply: ImageView
-    private lateinit var attachChipRow: LinearLayout
-    private val pendingAttachments = mutableListOf<Uri>()
+    private lateinit var btnAttach: View
+    private lateinit var btnSendReply: View
+    private lateinit var rvPending: RecyclerView
+    private val pendingFiles = mutableListOf<java.io.File>()
+    private lateinit var pendingAdapter: PendingAttachmentAdapter
     private var sendingReply = false
 
     private val pickAttachment = registerForActivityResult(
         ActivityResultContracts.GetMultipleContents()
     ) { uris ->
-        if (uris.isNotEmpty()) {
-            pendingAttachments.addAll(uris)
-            renderAttachChips()
+        if (uris.isEmpty()) return@registerForActivityResult
+        lifecycleScope.launch {
+            uris.forEach { uri -> uriToCacheFile(uri)?.let { pendingFiles.add(it) } }
+            refreshPending()
         }
     }
 
@@ -100,12 +111,6 @@ class FeedbackDetailActivity : AppCompatActivity() {
         applySystemBarInsets(topView = appBar, bottomView = findViewById(R.id.replyComposer))
 
         contentScroll = findViewById(R.id.contentScroll)
-        val baseScrollPadBottom = contentScroll.paddingBottom
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(contentScroll) { v, insets ->
-            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, baseScrollPadBottom + ime)
-            insets
-        }
 
         stars = listOf(
             findViewById(R.id.star1),
@@ -115,25 +120,33 @@ class FeedbackDetailActivity : AppCompatActivity() {
             findViewById(R.id.star5),
         )
         starsRow = findViewById(R.id.starsRow)
+        tvRatingLabel = findViewById(R.id.tvRatingLabel)
         tvStatus = findViewById(R.id.tvStatus)
         tvCategory = findViewById(R.id.tvCategory)
         tvDate = findViewById(R.id.tvDate)
         tvComment = findViewById(R.id.tvComment)
+        commentDivider = findViewById(R.id.commentDivider)
         tvAttachmentsHeader = findViewById(R.id.tvAttachmentsHeader)
-        rvAttachments = findViewById(R.id.rvAttachments)
+        attachmentsContainer = findViewById(R.id.attachmentsContainer)
         repliesContainer = findViewById(R.id.repliesContainer)
         emptyReplies = findViewById(R.id.emptyReplies)
         progressBar = findViewById(R.id.progressBar)
+        errorState = findViewById(R.id.errorState)
+        errorState.findViewById<View>(R.id.btnErrorRetry).setOnClickListener { loadFeedback() }
         statusBanner = findViewById(R.id.statusBanner)
         ConnectivityMonitor.addListener(connectivityListener)
-
-        rvAttachments.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
 
         replyComposer = findViewById(R.id.replyComposer)
         editReply = findViewById(R.id.editReply)
         btnAttach = findViewById(R.id.btnAttach)
         btnSendReply = findViewById(R.id.btnSendReply)
-        attachChipRow = findViewById(R.id.attachChipRow)
+        rvPending = findViewById(R.id.rvPendingAttachments)
+        pendingAdapter = PendingAttachmentAdapter(pendingFiles) { position ->
+            pendingFiles.removeAt(position)
+            refreshPending()
+        }
+        rvPending.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        rvPending.adapter = pendingAdapter
 
         editReply.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -142,6 +155,7 @@ class FeedbackDetailActivity : AppCompatActivity() {
         })
         btnAttach.setOnClickListener { pickAttachment.launch("*/*") }
         btnSendReply.setOnClickListener { sendReply() }
+        refreshSendButton()
 
         loadFeedback()
     }
@@ -256,46 +270,39 @@ class FeedbackDetailActivity : AppCompatActivity() {
 
     private fun loadFeedback(scrollToBottom: Boolean = false) {
         lifecycleScope.launch {
-            progressBar.visibility = View.VISIBLE
+            if (!hasLoaded) {
+                progressBar.visibility = View.VISIBLE
+                errorState.visibility = View.GONE
+            }
             when (val result = FeedbackSDK.getFeedback(feedbackId)) {
                 is SdkResult.Success -> {
                     progressBar.visibility = View.GONE
+                    errorState.visibility = View.GONE
+                    contentScroll.visibility = View.VISIBLE
+                    hasLoaded = true
                     val feedback = result.data
                     currentFeedback = feedback
                     refreshOverflow()
                     UnreadStore.markFeedbackSeen(feedback.id, feedback.replies.size)
 
-                    stars.forEachIndexed { i, star ->
-                        star.setImageResource(
-                            if (i < feedback.rating) R.drawable.sdk_ic_star_filled
-                            else R.drawable.sdk_ic_star_outline
-                        )
-                    }
-                    // Single accessible label on the row so TalkBack reads "4 out of 5 stars".
-                    starsRow.contentDescription = getString(R.string.sdk_star_rating_selected, feedback.rating)
-                    starsRow.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                    stars.forEach { it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-
-                    tvStatus.text = feedback.status.replace("_", " ").replaceFirstChar { it.uppercase() }
-                    tvStatus.backgroundTintList = ColorStateList.valueOf(statusColor(feedback.status))
-                    tvStatus.setTextColor(resolveThemeColor(R.attr.sdkColorOnStatus))
-                    tvStatus.contentDescription = getString(R.string.sdk_status_label, feedback.status.replace("_", " "))
-
-                    tvCategory.text = feedback.category
-                        .replace("_", " ")
-                        .replaceFirstChar { it.uppercase() }
-                    tvDate.text = relativeTime(feedback.createdAt)
+                    bindStars(starsRow, stars, feedback.rating)
+                    tvRatingLabel.text = ratingLabel(feedback.rating)
+                    tvStatus.bindStatusPill(feedback.status)
+                    tvCategory.bindNeutralPill(categoryLabel(feedback.category))
+                    // "3d ago · Pixel 8 · Android 15 · v4.2.1" — device context the user sent.
+                    tvDate.text = listOfNotNull(
+                        relativeTime(feedback.createdAt),
+                        feedback.deviceType?.takeIf { it.isNotBlank() },
+                        feedback.osVersion?.takeIf { it.isNotBlank() },
+                        feedback.appVersion?.takeIf { it.isNotBlank() }?.let { if (it.first().isDigit()) "v$it" else it },
+                    ).joinToString(" · ")
 
                     val comment = feedback.comment?.trim().orEmpty()
-                    if (comment.isEmpty()) {
-                        tvComment.visibility = View.GONE
-                    } else {
-                        tvComment.visibility = View.VISIBLE
-                        tvComment.text = comment
-                        tvComment.setOnLongClickListener { copyToClipboard(comment); true }
-                    }
-
+                    tvComment.visibility = if (comment.isEmpty()) View.GONE else View.VISIBLE
+                    tvComment.text = comment
                     renderAttachments(feedback.attachments)
+                    commentDivider.visibility =
+                        if (comment.isEmpty() && feedback.attachments.isEmpty()) View.GONE else View.VISIBLE
 
                     repliesContainer.removeAllViews()
                     if (feedback.replies.isEmpty()) {
@@ -319,9 +326,11 @@ class FeedbackDetailActivity : AppCompatActivity() {
                 is SdkResult.Error -> {
                     progressBar.visibility = View.GONE
                     lastLoadFailed = true
-                    refreshBanner(ConnectivityMonitor.isOnline)
-                    if (currentFeedback == null) {
-                        Toast.makeText(this@FeedbackDetailActivity, result.message, Toast.LENGTH_LONG).show()
+                    if (!hasLoaded) {
+                        errorState.visibility = View.VISIBLE
+                        StatusBanner.hide(statusBanner)
+                    } else {
+                        refreshBanner(ConnectivityMonitor.isOnline)
                     }
                 }
             }
@@ -342,93 +351,43 @@ class FeedbackDetailActivity : AppCompatActivity() {
     }
 
     private fun renderAttachments(attachments: List<Attachment>) {
-        if (attachments.isEmpty()) {
-            tvAttachmentsHeader.visibility = View.GONE
-            rvAttachments.visibility = View.GONE
-            return
-        }
-        tvAttachmentsHeader.visibility = View.VISIBLE
-        rvAttachments.visibility = View.VISIBLE
-        rvAttachments.adapter = AttachmentAdapter(attachments) { attachment ->
-            startActivity(
-                Intent(this, AttachmentViewerActivity::class.java).apply {
-                    putExtra(AttachmentViewerActivity.EXTRA_URL, attachment.fileUrl)
-                    putExtra(AttachmentViewerActivity.EXTRA_NAME, attachment.fileName)
-                }
-            )
-        }
+        val visible = if (attachments.isEmpty()) View.GONE else View.VISIBLE
+        tvAttachmentsHeader.visibility = visible
+        attachmentsContainer.visibility = visible
+        if (attachments.isEmpty()) return
+        AttachmentGallery.render(attachmentsContainer, attachments) { openAttachment(it) }
+    }
+
+    private fun openAttachment(attachment: Attachment) {
+        startActivity(
+            Intent(this, AttachmentViewerActivity::class.java).apply {
+                putExtra(AttachmentViewerActivity.EXTRA_URL, attachment.fileUrl)
+                putExtra(AttachmentViewerActivity.EXTRA_NAME, attachment.fileName)
+            }
+        )
     }
 
     private fun addReplyView(reply: FeedbackReply) {
         val view = layoutInflater.inflate(R.layout.sdk_item_comment, repliesContainer, false)
-        val tvAuthor = view.findViewById<TextView>(R.id.tvAuthor)
-        val tvBody = view.findViewById<TextView>(R.id.tvBody)
-        val tvTime = view.findViewById<TextView>(R.id.tvTime)
-
-        tvAuthor.text = reply.user?.name ?: getString(R.string.sdk_support_fallback)
-        tvBody.text = reply.body
-        tvTime.text = relativeTime(reply.createdAt)
-        com.feedbacksdk.internal.AvatarBinder.bind(view, reply.user)
-
-        // Long-press copies body; show popup if it's the current user's own reply.
-        val myId = FeedbackSDK.currentUser?.id
-        if (myId != null && reply.user?.id == myId) {
-            view.setOnLongClickListener {
-                showReplyPopup(view, reply)
-                true
-            }
-        } else {
-            tvBody.setOnLongClickListener { copyToClipboard(reply.body); true }
-            view.setOnLongClickListener { copyToClipboard(reply.body); true }
-        }
-
+        val mine = FeedbackSDK.currentUser?.id?.let { it == reply.user?.id } == true
+        MessageBinder.bind(
+            view, reply.user, reply.body, reply.createdAt, mine,
+            attachments = reply.attachments.orEmpty(),
+            onOpenAttachment = { openAttachment(it) },
+        )
+        view.setOnLongClickListener { copyToClipboard(reply.body); true }
         repliesContainer.addView(view)
     }
 
-    private fun showReplyPopup(anchor: View, reply: FeedbackReply) {
-        val popup = PopupMenu(this, anchor)
-        popup.menu.add(0, 1, 0, R.string.sdk_copy)
-        popup.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                1 -> { copyToClipboard(reply.body); true }
-                else -> false
-            }
-        }
-        popup.show()
+    private fun refreshPending() {
+        pendingAdapter.notifyDataSetChanged()
+        rvPending.visibility = if (pendingFiles.isEmpty()) View.GONE else View.VISIBLE
+        refreshSendButton()
     }
 
     private fun refreshSendButton() {
-        val enabled = !sendingReply && !editReply.text.isNullOrBlank()
-        btnSendReply.isEnabled = enabled
-        btnSendReply.alpha = if (enabled) 1f else 0.5f
-    }
-
-    private fun renderAttachChips() {
-        attachChipRow.removeAllViews()
-        attachChipRow.visibility = if (pendingAttachments.isEmpty()) View.GONE else View.VISIBLE
-        pendingAttachments.forEachIndexed { idx, uri ->
-            val chip = layoutInflater.inflate(R.layout.sdk_item_attach_chip, attachChipRow, false)
-            val name = displayName(uri)
-            chip.findViewById<TextView>(R.id.tvChipName).text = name
-            chip.contentDescription = name
-            chip.findViewById<ImageView>(R.id.btnChipRemove).apply {
-                contentDescription = getString(R.string.sdk_remove_attachment_desc, name)
-                setOnClickListener {
-                    pendingAttachments.removeAt(idx)
-                    renderAttachChips()
-                }
-            }
-            attachChipRow.addView(chip)
-        }
-    }
-
-    private fun displayName(uri: Uri): String {
-        val cursor = contentResolver.query(uri, null, null, null, null)
-        cursor?.use {
-            val idx = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (idx >= 0 && it.moveToFirst()) return it.getString(idx) ?: uri.lastPathSegment.orEmpty()
-        }
-        return uri.lastPathSegment.orEmpty().ifEmpty { "file" }
+        btnSendReply.isEnabled = !sendingReply && !editReply.text.isNullOrBlank()
+        btnAttach.isEnabled = !sendingReply
     }
 
     private fun sendReply() {
@@ -442,27 +401,21 @@ class FeedbackDetailActivity : AppCompatActivity() {
         refreshSendButton()
 
         lifecycleScope.launch {
-            val tempFiles = pendingAttachments.mapNotNull { uri ->
-                runCatching { copyUriToCache(uri) }.getOrNull()
-            }
-            try {
-                when (val r = FeedbackSDK.sendFeedbackReply(feedbackId, text, tempFiles)) {
-                    is SdkResult.Success -> {
-                        Toast.makeText(this@FeedbackDetailActivity, R.string.sdk_reply_sent, Toast.LENGTH_SHORT).show()
-                        editReply.setText("")
-                        pendingAttachments.clear()
-                        renderAttachChips()
-                        loadFeedback(scrollToBottom = true)
-                    }
-                    is SdkResult.Error -> {
-                        Toast.makeText(this@FeedbackDetailActivity, r.message, Toast.LENGTH_LONG).show()
-                    }
+            val files = pendingFiles.toList()
+            when (val r = FeedbackSDK.sendFeedbackReply(feedbackId, text, files)) {
+                is SdkResult.Success -> {
+                    editReply.setText("")
+                    files.forEach { runCatching { it.delete() } }
+                    pendingFiles.clear()
+                    refreshPending()
+                    loadFeedback(scrollToBottom = true)
                 }
-            } finally {
-                tempFiles.forEach { runCatching { it.delete() } }
-                sendingReply = false
-                refreshSendButton()
+                is SdkResult.Error -> {
+                    Toast.makeText(this@FeedbackDetailActivity, r.message, Toast.LENGTH_LONG).show()
+                }
             }
+            sendingReply = false
+            refreshSendButton()
         }
     }
 
@@ -472,30 +425,5 @@ class FeedbackDetailActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.sdk_copied, Toast.LENGTH_SHORT).show()
     }
 
-    private fun relativeTime(dateStr: String): String {
-        return try {
-            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-            fmt.timeZone = java.util.TimeZone.getTimeZone("UTC")
-            val ms = fmt.parse(dateStr.substringBefore('.'))?.time ?: return dateStr
-            val diff = System.currentTimeMillis() - ms
-            when {
-                diff < 60_000 -> getString(R.string.sdk_time_just_now)
-                diff < 3_600_000 -> getString(R.string.sdk_time_minutes_ago, diff / 60_000)
-                diff < 86_400_000 -> getString(R.string.sdk_time_hours_ago, diff / 3_600_000)
-                diff < 7L * 86_400_000 -> getString(R.string.sdk_time_days_ago, diff / 86_400_000)
-                else -> SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(java.util.Date(ms))
-            }
-        } catch (_: Exception) { dateStr.substringBefore('T') }
-    }
 
-    private fun copyUriToCache(uri: Uri): java.io.File {
-        val name = displayName(uri).take(100).ifEmpty { "upload" }
-        val outFile = java.io.File.createTempFile("fbreply_", "_$name", cacheDir)
-        contentResolver.openInputStream(uri).use { input ->
-            outFile.outputStream().use { out ->
-                input?.copyTo(out) ?: error("Cannot open $uri")
-            }
-        }
-        return outFile
-    }
 }

@@ -138,4 +138,28 @@
     <!-- Clipboard -->
     <string name="sdk_copied">복사됨</string>
     <string name="sdk_copy">복사</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">열림</string>
+    <string name="sdk_status_in_progress">진행 중</string>
+    <string name="sdk_status_resolved">해결됨</string>
+    <string name="sdk_status_closed">종료됨</string>
+    <string name="sdk_status_new">신규</string>
+    <string name="sdk_status_acknowledged">확인됨</string>
+    <string name="sdk_priority_low">낮음</string>
+    <string name="sdk_priority_medium">보통</string>
+    <string name="sdk_priority_high">높음</string>
+    <string name="sdk_priority_critical">긴급</string>
+    <string name="sdk_category_general">일반</string>
+    <string name="sdk_category_bug_report">버그 신고</string>
+    <string name="sdk_category_feature_request">기능 요청</string>
+    <string name="sdk_category_suggestion">제안</string>
+    <string name="sdk_category_complaint">불만</string>
+    <string name="sdk_you">나</string>
+    <string name="sdk_updated_time">%1$s 업데이트됨</string>
+    <string name="sdk_opened_time">%1$s 생성됨</string>
+    <string name="sdk_couldnt_load_subtitle">연결 상태를 확인한 후 다시 시도하세요.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="other">답글 %d개</item>
+    </plurals>
 </resources>

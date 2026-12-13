@@ -138,4 +138,31 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Скопировано</string>
     <string name="sdk_copy">Копировать</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Открыто</string>
+    <string name="sdk_status_in_progress">В работе</string>
+    <string name="sdk_status_resolved">Решено</string>
+    <string name="sdk_status_closed">Закрыто</string>
+    <string name="sdk_status_new">Новое</string>
+    <string name="sdk_status_acknowledged">Принято</string>
+    <string name="sdk_priority_low">Низкий</string>
+    <string name="sdk_priority_medium">Средний</string>
+    <string name="sdk_priority_high">Высокий</string>
+    <string name="sdk_priority_critical">Критический</string>
+    <string name="sdk_category_general">Общее</string>
+    <string name="sdk_category_bug_report">Сообщение об ошибке</string>
+    <string name="sdk_category_feature_request">Запрос функции</string>
+    <string name="sdk_category_suggestion">Предложение</string>
+    <string name="sdk_category_complaint">Жалоба</string>
+    <string name="sdk_you">Вы</string>
+    <string name="sdk_updated_time">Обновлено %1$s</string>
+    <string name="sdk_opened_time">Открыто %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Проверьте подключение и повторите попытку.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d ответ</item>
+        <item quantity="few">%d ответа</item>
+        <item quantity="many">%d ответов</item>
+        <item quantity="other">%d ответа</item>
+    </plurals>
 </resources>

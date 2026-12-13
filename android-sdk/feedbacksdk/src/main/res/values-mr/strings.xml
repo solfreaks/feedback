@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">कॉपी झाले</string>
     <string name="sdk_copy">कॉपी करा</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">उघडे</string>
+    <string name="sdk_status_in_progress">प्रगतीपथावर</string>
+    <string name="sdk_status_resolved">निराकरण झाले</string>
+    <string name="sdk_status_closed">बंद</string>
+    <string name="sdk_status_new">नवीन</string>
+    <string name="sdk_status_acknowledged">स्वीकारले</string>
+    <string name="sdk_priority_low">कमी</string>
+    <string name="sdk_priority_medium">मध्यम</string>
+    <string name="sdk_priority_high">उच्च</string>
+    <string name="sdk_priority_critical">गंभीर</string>
+    <string name="sdk_category_general">सामान्य</string>
+    <string name="sdk_category_bug_report">बग अहवाल</string>
+    <string name="sdk_category_feature_request">वैशिष्ट्य विनंती</string>
+    <string name="sdk_category_suggestion">सूचना</string>
+    <string name="sdk_category_complaint">तक्रार</string>
+    <string name="sdk_you">तुम्ही</string>
+    <string name="sdk_updated_time">अपडेट केले %1$s</string>
+    <string name="sdk_opened_time">उघडले %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d उत्तर</item>
+        <item quantity="other">%d उत्तरे</item>
+    </plurals>
 </resources>

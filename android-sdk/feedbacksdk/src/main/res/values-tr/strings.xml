@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Kopyalandı</string>
     <string name="sdk_copy">Kopyala</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Açık</string>
+    <string name="sdk_status_in_progress">Devam ediyor</string>
+    <string name="sdk_status_resolved">Çözüldü</string>
+    <string name="sdk_status_closed">Kapatıldı</string>
+    <string name="sdk_status_new">Yeni</string>
+    <string name="sdk_status_acknowledged">Alındı</string>
+    <string name="sdk_priority_low">Düşük</string>
+    <string name="sdk_priority_medium">Orta</string>
+    <string name="sdk_priority_high">Yüksek</string>
+    <string name="sdk_priority_critical">Kritik</string>
+    <string name="sdk_category_general">Genel</string>
+    <string name="sdk_category_bug_report">Hata bildirimi</string>
+    <string name="sdk_category_feature_request">Özellik isteği</string>
+    <string name="sdk_category_suggestion">Öneri</string>
+    <string name="sdk_category_complaint">Şikayet</string>
+    <string name="sdk_you">Siz</string>
+    <string name="sdk_updated_time">%1$s güncellendi</string>
+    <string name="sdk_opened_time">%1$s açıldı</string>
+    <string name="sdk_couldnt_load_subtitle">Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d yanıt</item>
+        <item quantity="other">%d yanıt</item>
+    </plurals>
 </resources>

@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">ਕਾਪੀ ਹੋ ਗਿਆ</string>
     <string name="sdk_copy">ਕਾਪੀ ਕਰੋ</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">ਖੁੱਲ੍ਹਾ</string>
+    <string name="sdk_status_in_progress">ਜਾਰੀ ਹੈ</string>
+    <string name="sdk_status_resolved">ਹੱਲ ਹੋ ਗਿਆ</string>
+    <string name="sdk_status_closed">ਬੰਦ</string>
+    <string name="sdk_status_new">ਨਵਾਂ</string>
+    <string name="sdk_status_acknowledged">ਸਵੀਕਾਰ ਕੀਤਾ</string>
+    <string name="sdk_priority_low">ਘੱਟ</string>
+    <string name="sdk_priority_medium">ਦਰਮਿਆਨਾ</string>
+    <string name="sdk_priority_high">ਉੱਚ</string>
+    <string name="sdk_priority_critical">ਗੰਭੀਰ</string>
+    <string name="sdk_category_general">ਆਮ</string>
+    <string name="sdk_category_bug_report">ਬੱਗ ਰਿਪੋਰਟ</string>
+    <string name="sdk_category_feature_request">ਵਿਸ਼ੇਸ਼ਤਾ ਬੇਨਤੀ</string>
+    <string name="sdk_category_suggestion">ਸੁਝਾਅ</string>
+    <string name="sdk_category_complaint">ਸ਼ਿਕਾਇਤ</string>
+    <string name="sdk_you">ਤੁਸੀਂ</string>
+    <string name="sdk_updated_time">ਅੱਪਡੇਟ ਕੀਤਾ %1$s</string>
+    <string name="sdk_opened_time">ਖੋਲ੍ਹਿਆ %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d ਜਵਾਬ</item>
+        <item quantity="other">%d ਜਵਾਬ</item>
+    </plurals>
 </resources>

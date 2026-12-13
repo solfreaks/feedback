@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Imenakiliwa</string>
     <string name="sdk_copy">Nakili</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Iko wazi</string>
+    <string name="sdk_status_in_progress">Inaendelea</string>
+    <string name="sdk_status_resolved">Imetatuliwa</string>
+    <string name="sdk_status_closed">Imefungwa</string>
+    <string name="sdk_status_new">Mpya</string>
+    <string name="sdk_status_acknowledged">Imepokelewa</string>
+    <string name="sdk_priority_low">Chini</string>
+    <string name="sdk_priority_medium">Wastani</string>
+    <string name="sdk_priority_high">Juu</string>
+    <string name="sdk_priority_critical">Muhimu sana</string>
+    <string name="sdk_category_general">Jumla</string>
+    <string name="sdk_category_bug_report">Ripoti ya hitilafu</string>
+    <string name="sdk_category_feature_request">Ombi la kipengele</string>
+    <string name="sdk_category_suggestion">Pendekezo</string>
+    <string name="sdk_category_complaint">Malalamiko</string>
+    <string name="sdk_you">Wewe</string>
+    <string name="sdk_updated_time">Ilisasishwa %1$s</string>
+    <string name="sdk_opened_time">Ilifunguliwa %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Angalia muunganisho wako kisha ujaribu tena.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">Jibu %d</item>
+        <item quantity="other">Majibu %d</item>
+    </plurals>
 </resources>

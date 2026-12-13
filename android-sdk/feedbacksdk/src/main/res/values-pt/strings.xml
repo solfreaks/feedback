@@ -138,4 +138,30 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Copiado</string>
     <string name="sdk_copy">Copiar</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Aberto</string>
+    <string name="sdk_status_in_progress">Em andamento</string>
+    <string name="sdk_status_resolved">Resolvido</string>
+    <string name="sdk_status_closed">Fechado</string>
+    <string name="sdk_status_new">Novo</string>
+    <string name="sdk_status_acknowledged">Recebido</string>
+    <string name="sdk_priority_low">Baixa</string>
+    <string name="sdk_priority_medium">Média</string>
+    <string name="sdk_priority_high">Alta</string>
+    <string name="sdk_priority_critical">Crítica</string>
+    <string name="sdk_category_general">Geral</string>
+    <string name="sdk_category_bug_report">Relatório de bug</string>
+    <string name="sdk_category_feature_request">Pedido de recurso</string>
+    <string name="sdk_category_suggestion">Sugestão</string>
+    <string name="sdk_category_complaint">Reclamação</string>
+    <string name="sdk_you">Você</string>
+    <string name="sdk_updated_time">Atualizado %1$s</string>
+    <string name="sdk_opened_time">Aberto %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Verifique sua conexão e tente novamente.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d resposta</item>
+        <item quantity="many">%d de respostas</item>
+        <item quantity="other">%d respostas</item>
+    </plurals>
 </resources>

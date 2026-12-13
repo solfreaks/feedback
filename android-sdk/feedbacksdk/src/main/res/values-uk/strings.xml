@@ -138,4 +138,31 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Скопійовано</string>
     <string name="sdk_copy">Копіювати</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Відкрито</string>
+    <string name="sdk_status_in_progress">У роботі</string>
+    <string name="sdk_status_resolved">Вирішено</string>
+    <string name="sdk_status_closed">Закрито</string>
+    <string name="sdk_status_new">Нове</string>
+    <string name="sdk_status_acknowledged">Прийнято</string>
+    <string name="sdk_priority_low">Низький</string>
+    <string name="sdk_priority_medium">Середній</string>
+    <string name="sdk_priority_high">Високий</string>
+    <string name="sdk_priority_critical">Критичний</string>
+    <string name="sdk_category_general">Загальне</string>
+    <string name="sdk_category_bug_report">Повідомлення про помилку</string>
+    <string name="sdk_category_feature_request">Запит функції</string>
+    <string name="sdk_category_suggestion">Пропозиція</string>
+    <string name="sdk_category_complaint">Скарга</string>
+    <string name="sdk_you">Ви</string>
+    <string name="sdk_updated_time">Оновлено %1$s</string>
+    <string name="sdk_opened_time">Відкрито %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Перевірте підключення та спробуйте ще раз.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d відповідь</item>
+        <item quantity="few">%d відповіді</item>
+        <item quantity="many">%d відповідей</item>
+        <item quantity="other">%d відповіді</item>
+    </plurals>
 </resources>

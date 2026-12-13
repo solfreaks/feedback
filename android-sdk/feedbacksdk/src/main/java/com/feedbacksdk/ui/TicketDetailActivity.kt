@@ -5,7 +5,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -28,10 +27,14 @@ import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.SdkWebSocket
 import com.feedbacksdk.internal.StatusBanner
 import com.feedbacksdk.internal.UnreadStore
+import com.feedbacksdk.internal.AttachmentGallery
+import com.feedbacksdk.internal.MessageBinder
 import com.feedbacksdk.internal.applySystemBarInsets
-import com.feedbacksdk.internal.priorityColor
+import com.feedbacksdk.internal.bindPriorityPill
+import com.feedbacksdk.internal.bindStatusPill
+import com.feedbacksdk.internal.parseServerDate
+import com.feedbacksdk.internal.relativeTime
 import com.feedbacksdk.internal.resolveThemeColor
-import com.feedbacksdk.internal.statusColor
 import com.feedbacksdk.internal.uriToCacheFile
 import com.feedbacksdk.models.Attachment
 import com.feedbacksdk.models.Comment
@@ -52,14 +55,15 @@ class TicketDetailActivity : AppCompatActivity() {
     private lateinit var tvDate: TextView
     private lateinit var tvDescription: TextView
     private lateinit var tvAttachmentsHeader: TextView
-    private lateinit var rvAttachments: RecyclerView
+    private lateinit var attachmentsContainer: LinearLayout
+    private lateinit var errorState: View
+    private var hasLoaded = false
     private lateinit var commentsContainer: LinearLayout
     private lateinit var emptyComments: View
     private lateinit var editComment: TextInputEditText
     private lateinit var btnSend: MaterialButton
     private lateinit var btnAttach: MaterialButton
     private lateinit var rvPending: RecyclerView
-    private lateinit var priorityDot: View
     private lateinit var progressBar: View
     private lateinit var tvTyping: TextView
     private lateinit var statusBanner: LinearLayout
@@ -125,21 +129,20 @@ class TicketDetailActivity : AppCompatActivity() {
         tvDate = findViewById(R.id.tvDate)
         tvDescription = findViewById(R.id.tvDescription)
         tvAttachmentsHeader = findViewById(R.id.tvAttachmentsHeader)
-        rvAttachments = findViewById(R.id.rvAttachments)
+        attachmentsContainer = findViewById(R.id.attachmentsContainer)
+        errorState = findViewById(R.id.errorState)
+        errorState.findViewById<View>(R.id.btnErrorRetry).setOnClickListener { loadTicket() }
         commentsContainer = findViewById(R.id.commentsContainer)
         emptyComments = findViewById(R.id.emptyComments)
         editComment = findViewById(R.id.editComment)
         btnSend = findViewById(R.id.btnSend)
         btnAttach = findViewById(R.id.btnAttach)
         rvPending = findViewById(R.id.rvPendingAttachments)
-        priorityDot = findViewById(R.id.priorityDot)
         progressBar = findViewById(R.id.progressBar)
         tvTyping = findViewById(R.id.tvTyping)
         statusBanner = findViewById(R.id.statusBanner)
         scrollView = findViewById(R.id.contentScrollView)
         ConnectivityMonitor.addListener(connectivityListener)
-
-        rvAttachments.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
 
         pendingAdapter = PendingAttachmentAdapter(pendingFiles) { position ->
             pendingFiles.removeAt(position)
@@ -156,8 +159,10 @@ class TicketDetailActivity : AppCompatActivity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 maybeSendTyping()
+                refreshSendButton()
             }
         })
+        refreshSendButton()
 
         SdkWebSocket.connect()
         SdkWebSocket.addListener(wsListener)
@@ -207,31 +212,37 @@ class TicketDetailActivity : AppCompatActivity() {
     private fun refreshPending() {
         pendingAdapter.notifyDataSetChanged()
         rvPending.visibility = if (pendingFiles.isEmpty()) View.GONE else View.VISIBLE
+        refreshSendButton()
+    }
+
+    private fun refreshSendButton() {
+        btnSend.isEnabled = !isSending &&
+            (!editComment.text.isNullOrBlank() || pendingFiles.isNotEmpty())
     }
 
     private fun loadTicket(scrollToBottom: Boolean = false) {
         lifecycleScope.launch {
-            progressBar.visibility = View.VISIBLE
+            // Spinner only for the very first load; refreshes (onResume, new
+            // comment via websocket) update in place without flashing.
+            if (!hasLoaded) {
+                progressBar.visibility = View.VISIBLE
+                errorState.visibility = View.GONE
+            }
             when (val result = FeedbackSDK.getTicket(ticketId)) {
                 is SdkResult.Success -> {
                     progressBar.visibility = View.GONE
+                    errorState.visibility = View.GONE
+                    scrollView.visibility = View.VISIBLE
+                    findViewById<View>(R.id.bottomBar).visibility = View.VISIBLE
+                    hasLoaded = true
                     val ticket = result.data
                     UnreadStore.markTicketSeen(ticket.id, ticket.updatedAt)
 
                     tvTitle.text = ticket.title
-                    tvTitle.contentDescription = ticket.title
                     tvDescription.text = ticket.description
-
-                    tvStatus.text = ticket.status.replace("_", " ").replaceFirstChar { it.uppercase() }
-                    tvStatus.backgroundTintList = ColorStateList.valueOf(statusColor(ticket.status))
-                    tvStatus.setTextColor(resolveThemeColor(R.attr.sdkColorOnStatus))
-                    tvStatus.contentDescription = getString(R.string.sdk_status_label, ticket.status.replace("_", " "))
-
-                    priorityDot.backgroundTintList = ColorStateList.valueOf(priorityColor(ticket.priority))
-                    tvPriority.text = ticket.priority.replaceFirstChar { it.uppercase() }
-                    tvPriority.contentDescription = getString(R.string.sdk_priority_label, ticket.priority.replaceFirstChar { it.uppercase() })
-
-                    tvDate.text = relativeTime(ticket.createdAt)
+                    tvStatus.bindStatusPill(ticket.status)
+                    tvPriority.bindPriorityPill(ticket.priority)
+                    tvDate.text = timingLine(ticket.createdAt, ticket.updatedAt)
 
                     renderAttachments(ticket.attachments)
 
@@ -254,63 +265,62 @@ class TicketDetailActivity : AppCompatActivity() {
                 is SdkResult.Error -> {
                     progressBar.visibility = View.GONE
                     lastLoadFailed = true
-                    refreshBanner(ConnectivityMonitor.isOnline)
-                    if (tvTitle.text.isNullOrEmpty()) {
-                        Toast.makeText(this@TicketDetailActivity, result.message, Toast.LENGTH_LONG).show()
+                    if (!hasLoaded) {
+                        errorState.visibility = View.VISIBLE
+                        StatusBanner.hide(statusBanner)
+                    } else {
+                        refreshBanner(ConnectivityMonitor.isOnline)
                     }
                 }
             }
         }
     }
 
-    private fun renderAttachments(attachments: List<Attachment>) {
-        if (attachments.isEmpty()) {
-            tvAttachmentsHeader.visibility = View.GONE
-            rvAttachments.visibility = View.GONE
-            return
-        }
-        tvAttachmentsHeader.visibility = View.VISIBLE
-        rvAttachments.visibility = View.VISIBLE
-        rvAttachments.adapter = AttachmentAdapter(attachments) { attachment ->
-            startActivity(
-                Intent(this, AttachmentViewerActivity::class.java).apply {
-                    putExtra(AttachmentViewerActivity.EXTRA_URL, attachment.fileUrl)
-                    putExtra(AttachmentViewerActivity.EXTRA_NAME, attachment.fileName)
-                }
-            )
-        }
+    /** "Opened 2d ago · Updated 20m ago" — the update part only when it differs. */
+    private fun timingLine(createdAt: String, updatedAt: String): String {
+        val opened = getString(R.string.sdk_opened_time, relativeTime(createdAt))
+        val c = parseServerDate(createdAt) ?: return opened
+        val u = parseServerDate(updatedAt) ?: return opened
+        return if (u - c < 60_000) opened
+        else "$opened · " + getString(R.string.sdk_updated_time, relativeTime(updatedAt))
     }
 
-    private fun addCommentView(comment: Comment) {
-        val view = layoutInflater.inflate(R.layout.sdk_item_comment, commentsContainer, false)
-        val tvAuthor = view.findViewById<TextView>(R.id.tvAuthor)
-        val tvBody = view.findViewById<TextView>(R.id.tvBody)
-        val tvTime = view.findViewById<TextView>(R.id.tvTime)
+    private fun renderAttachments(attachments: List<Attachment>) {
+        val visible = if (attachments.isEmpty()) View.GONE else View.VISIBLE
+        tvAttachmentsHeader.visibility = visible
+        attachmentsContainer.visibility = visible
+        if (attachments.isEmpty()) return
+        AttachmentGallery.render(attachmentsContainer, attachments) { openAttachment(it) }
+    }
 
-        tvAuthor.text = comment.user?.name ?: getString(R.string.sdk_user_fallback)
-        tvBody.text = comment.body
-        tvTime.text = relativeTime(comment.createdAt)
-        com.feedbacksdk.internal.AvatarBinder.bind(view, comment.user)
-
-        // Long-press copies the comment body to the clipboard.
-        tvBody.setOnLongClickListener {
-            copyToClipboard(comment.body)
-            true
-        }
-        view.setOnLongClickListener {
-            copyToClipboard(comment.body)
-            true
-        }
-
-        val myId = FeedbackSDK.currentUser?.id
-        if (myId != null && comment.user?.id == myId && isWithinEditWindow(comment.createdAt, COMMENT_EDIT_WINDOW_MS)) {
-            view.setOnLongClickListener {
-                showCommentPopup(view, comment)
-                true
+    private fun openAttachment(attachment: Attachment) {
+        startActivity(
+            Intent(this, AttachmentViewerActivity::class.java).apply {
+                putExtra(AttachmentViewerActivity.EXTRA_URL, attachment.fileUrl)
+                putExtra(AttachmentViewerActivity.EXTRA_NAME, attachment.fileName)
             }
-        }
+        )
+    }
 
-        commentsContainer.addView(view)
+    private fun isMine(comment: Comment): Boolean {
+        val myId = FeedbackSDK.currentUser?.id ?: return false
+        return comment.user?.id == myId
+    }
+
+    private fun addCommentView(comment: Comment, index: Int = -1) {
+        val view = layoutInflater.inflate(R.layout.sdk_item_comment, commentsContainer, false)
+        MessageBinder.bind(view, comment.user, comment.body, comment.createdAt, isMine(comment))
+
+        // Long-press: own recent comments get edit/delete/copy, others copy.
+        view.setOnLongClickListener {
+            if (isMine(comment) && isWithinEditWindow(comment.createdAt, COMMENT_EDIT_WINDOW_MS)) {
+                showCommentPopup(view.findViewById(R.id.bubble), comment)
+            } else {
+                copyToClipboard(comment.body)
+            }
+            true
+        }
+        if (index >= 0) commentsContainer.addView(view, index) else commentsContainer.addView(view)
     }
 
     private fun isWithinEditWindow(createdAtIso: String, windowMs: Long): Boolean {
@@ -433,19 +443,16 @@ class TicketDetailActivity : AppCompatActivity() {
             }
 
             isSending = false
-            btnSend.isEnabled = true
             btnAttach.isEnabled = true
+            refreshSendButton()
         }
     }
 
     private fun addPendingCommentView(body: String): View {
         val view = layoutInflater.inflate(R.layout.sdk_item_comment, commentsContainer, false)
-        view.findViewById<TextView>(R.id.tvAuthor).text =
-            FeedbackSDK.currentUser?.name ?: getString(R.string.sdk_sending)
-        view.findViewById<TextView>(R.id.tvBody).text = body
+        MessageBinder.bind(view, FeedbackSDK.currentUser, body, null, isMine = true)
         view.findViewById<TextView>(R.id.tvTime).text = getString(R.string.sdk_sending)
-        com.feedbacksdk.internal.AvatarBinder.bind(view, FeedbackSDK.currentUser)
-        view.alpha = 0.55f
+        view.alpha = 0.6f
         commentsContainer.addView(view)
         return view
     }
@@ -454,19 +461,14 @@ class TicketDetailActivity : AppCompatActivity() {
         val index = commentsContainer.indexOfChild(placeholder)
         if (index < 0) { addCommentView(comment); return }
         commentsContainer.removeView(placeholder)
-        val view = layoutInflater.inflate(R.layout.sdk_item_comment, commentsContainer, false)
-        view.findViewById<TextView>(R.id.tvAuthor).text = comment.user?.name ?: getString(R.string.sdk_user_fallback)
-        view.findViewById<TextView>(R.id.tvBody).text = comment.body
-        view.findViewById<TextView>(R.id.tvTime).text = relativeTime(comment.createdAt)
-        com.feedbacksdk.internal.AvatarBinder.bind(view, comment.user)
-        commentsContainer.addView(view, index)
+        addCommentView(comment, index)
     }
 
     private fun markPendingCommentFailed(placeholder: View, body: String) {
         placeholder.alpha = 1f
         val tvTime = placeholder.findViewById<TextView>(R.id.tvTime)
         tvTime.text = getString(R.string.sdk_send_failed_tap_to_retry)
-        tvTime.setTextColor(androidx.core.content.ContextCompat.getColor(this, android.R.color.holo_red_dark))
+        tvTime.setTextColor(resolveThemeColor(androidx.appcompat.R.attr.colorError))
         placeholder.setOnClickListener {
             commentsContainer.removeView(placeholder)
             editComment.setText(body)
@@ -479,22 +481,6 @@ class TicketDetailActivity : AppCompatActivity() {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(null, text))
         Toast.makeText(this, R.string.sdk_copied, Toast.LENGTH_SHORT).show()
-    }
-
-    private fun relativeTime(dateStr: String): String {
-        return try {
-            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-            fmt.timeZone = java.util.TimeZone.getTimeZone("UTC")
-            val ms = fmt.parse(dateStr.substringBefore('.'))?.time ?: return dateStr
-            val diff = System.currentTimeMillis() - ms
-            when {
-                diff < 60_000 -> getString(R.string.sdk_time_just_now)
-                diff < 3_600_000 -> getString(R.string.sdk_time_minutes_ago, diff / 60_000)
-                diff < 86_400_000 -> getString(R.string.sdk_time_hours_ago, diff / 3_600_000)
-                diff < 7L * 86_400_000 -> getString(R.string.sdk_time_days_ago, diff / 86_400_000)
-                else -> SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(java.util.Date(ms))
-            }
-        } catch (_: Exception) { dateStr.substringBefore('T') }
     }
 
     companion object {

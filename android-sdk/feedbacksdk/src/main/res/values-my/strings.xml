@@ -138,4 +138,28 @@
     <!-- Clipboard -->
     <string name="sdk_copied">ကူးယူပြီး</string>
     <string name="sdk_copy">ကူးယူမည်</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">ဖွင့်ထားသည်</string>
+    <string name="sdk_status_in_progress">ဆောင်ရွက်နေသည်</string>
+    <string name="sdk_status_resolved">ဖြေရှင်းပြီး</string>
+    <string name="sdk_status_closed">ပိတ်ပြီး</string>
+    <string name="sdk_status_new">အသစ်</string>
+    <string name="sdk_status_acknowledged">လက်ခံရရှိပြီး</string>
+    <string name="sdk_priority_low">နိမ့်</string>
+    <string name="sdk_priority_medium">အလယ်အလတ်</string>
+    <string name="sdk_priority_high">မြင့်</string>
+    <string name="sdk_priority_critical">အရေးပေါ်</string>
+    <string name="sdk_category_general">အထွေထွေ</string>
+    <string name="sdk_category_bug_report">ချို့ယွင်းချက် အစီရင်ခံစာ</string>
+    <string name="sdk_category_feature_request">လုပ်ဆောင်ချက် တောင်းဆိုမှု</string>
+    <string name="sdk_category_suggestion">အကြံပြုချက်</string>
+    <string name="sdk_category_complaint">တိုင်ကြားချက်</string>
+    <string name="sdk_you">သင်</string>
+    <string name="sdk_updated_time">အပ်ဒိတ်လုပ်ခဲ့သည် %1$s</string>
+    <string name="sdk_opened_time">ဖွင့်ခဲ့သည် %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="other">ပြန်စာ %d ခု</item>
+    </plurals>
 </resources>

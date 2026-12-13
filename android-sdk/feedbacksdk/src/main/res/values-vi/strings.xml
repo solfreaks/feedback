@@ -138,4 +138,28 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Đã sao chép</string>
     <string name="sdk_copy">Sao chép</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Đang mở</string>
+    <string name="sdk_status_in_progress">Đang xử lý</string>
+    <string name="sdk_status_resolved">Đã giải quyết</string>
+    <string name="sdk_status_closed">Đã đóng</string>
+    <string name="sdk_status_new">Mới</string>
+    <string name="sdk_status_acknowledged">Đã tiếp nhận</string>
+    <string name="sdk_priority_low">Thấp</string>
+    <string name="sdk_priority_medium">Trung bình</string>
+    <string name="sdk_priority_high">Cao</string>
+    <string name="sdk_priority_critical">Nghiêm trọng</string>
+    <string name="sdk_category_general">Chung</string>
+    <string name="sdk_category_bug_report">Báo lỗi</string>
+    <string name="sdk_category_feature_request">Yêu cầu tính năng</string>
+    <string name="sdk_category_suggestion">Góp ý</string>
+    <string name="sdk_category_complaint">Khiếu nại</string>
+    <string name="sdk_you">Bạn</string>
+    <string name="sdk_updated_time">Đã cập nhật %1$s</string>
+    <string name="sdk_opened_time">Đã mở %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Kiểm tra kết nối của bạn rồi thử lại.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="other">%d phản hồi</item>
+    </plurals>
 </resources>

@@ -145,4 +145,33 @@
     <!-- Clipboard -->
     <string name="sdk_copied">تم النسخ</string>
     <string name="sdk_copy">نسخ</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">مفتوحة</string>
+    <string name="sdk_status_in_progress">قيد التنفيذ</string>
+    <string name="sdk_status_resolved">تم الحل</string>
+    <string name="sdk_status_closed">مغلقة</string>
+    <string name="sdk_status_new">جديدة</string>
+    <string name="sdk_status_acknowledged">تم الاستلام</string>
+    <string name="sdk_priority_low">منخفضة</string>
+    <string name="sdk_priority_medium">متوسطة</string>
+    <string name="sdk_priority_high">عالية</string>
+    <string name="sdk_priority_critical">حرجة</string>
+    <string name="sdk_category_general">عام</string>
+    <string name="sdk_category_bug_report">الإبلاغ عن خطأ</string>
+    <string name="sdk_category_feature_request">طلب ميزة</string>
+    <string name="sdk_category_suggestion">اقتراح</string>
+    <string name="sdk_category_complaint">شكوى</string>
+    <string name="sdk_you">أنت</string>
+    <string name="sdk_updated_time">تم التحديث %1$s</string>
+    <string name="sdk_opened_time">تم الفتح %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">تحقق من اتصالك وحاول مرة أخرى.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="zero">لا توجد ردود</item>
+        <item quantity="one">رد واحد</item>
+        <item quantity="two">ردّان</item>
+        <item quantity="few">%d ردود</item>
+        <item quantity="many">%d ردًا</item>
+        <item quantity="other">%d رد</item>
+    </plurals>
 </resources>

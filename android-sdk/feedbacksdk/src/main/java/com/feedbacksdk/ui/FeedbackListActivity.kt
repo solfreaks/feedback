@@ -1,6 +1,5 @@
 package com.feedbacksdk.ui
 
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,8 +21,11 @@ import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.StatusBanner
 import com.feedbacksdk.internal.UnreadStore
 import com.feedbacksdk.internal.applySystemBarInsets
-import com.feedbacksdk.internal.resolveThemeColor
-import com.feedbacksdk.internal.statusColor
+import com.feedbacksdk.internal.bindNeutralPill
+import com.feedbacksdk.internal.bindStars
+import com.feedbacksdk.internal.bindStatusPill
+import com.feedbacksdk.internal.categoryLabel
+import com.feedbacksdk.internal.relativeTime
 import com.feedbacksdk.models.Feedback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -32,8 +34,6 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 class FeedbackListActivity : AppCompatActivity() {
 
@@ -57,6 +57,7 @@ class FeedbackListActivity : AppCompatActivity() {
     private lateinit var shimmerContainer: com.facebook.shimmer.ShimmerFrameLayout
     private lateinit var swipeRefresh: androidx.swiperefreshlayout.widget.SwipeRefreshLayout
     private lateinit var emptyState: View
+    private lateinit var errorState: View
     private lateinit var loginPrompt: View
     private lateinit var statusBanner: android.widget.LinearLayout
     private var lastLoadFailed = false
@@ -105,6 +106,8 @@ class FeedbackListActivity : AppCompatActivity() {
         swipeRefresh = findViewById<View>(R.id.swipeRefresh) as androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         swipeRefresh.setOnRefreshListener { reloadFeedbacks() }
         emptyState = findViewById(R.id.emptyState)
+        errorState = findViewById(R.id.errorState)
+        errorState.findViewById<View>(R.id.btnErrorRetry).setOnClickListener { reloadFeedbacks() }
         loginPrompt = findViewById(R.id.loginPrompt)
         loginPrompt.findViewById<View>(R.id.btnGoogleSignIn).setOnClickListener {
             @Suppress("DEPRECATION")
@@ -136,6 +139,7 @@ class FeedbackListActivity : AppCompatActivity() {
         recyclerView.visibility = View.GONE
         swipeRefresh.isRefreshing = false
         emptyState.visibility = View.GONE
+        errorState.visibility = View.GONE
         loginPrompt.visibility = View.VISIBLE
     }
 
@@ -167,6 +171,7 @@ class FeedbackListActivity : AppCompatActivity() {
                     progressBar.visibility = View.VISIBLE
                 }
                 emptyState.visibility = View.GONE
+                errorState.visibility = View.GONE
             } else {
                 isLoadingMore = true
                 adapter.setLoadingMore(true)
@@ -201,9 +206,12 @@ class FeedbackListActivity : AppCompatActivity() {
                     progressBar.visibility = View.GONE
                     swipeRefresh.isRefreshing = false
                     lastLoadFailed = !append
-                    refreshBanner(ConnectivityMonitor.isOnline)
                     if (feedbacks.isEmpty()) {
-                        Toast.makeText(this@FeedbackListActivity, result.message, Toast.LENGTH_LONG).show()
+                        recyclerView.visibility = View.GONE
+                        errorState.visibility = View.VISIBLE
+                        StatusBanner.hide(statusBanner)
+                    } else {
+                        refreshBanner(ConnectivityMonitor.isOnline)
                     }
                 }
             }
@@ -268,36 +276,30 @@ class FeedbackListActivity : AppCompatActivity() {
         private fun bindFeedback(holder: FeedbackVH, feedback: Feedback) {
             val ctx = holder.itemView.context
 
-            holder.stars.forEachIndexed { i, star ->
-                star.setImageResource(
-                    if (i < feedback.rating) R.drawable.sdk_ic_star_filled
-                    else R.drawable.sdk_ic_star_outline
-                )
-            }
-            holder.stars.firstOrNull()?.contentDescription =
-                ctx.getString(R.string.sdk_star_rating_selected, feedback.rating)
-
-            holder.tvStatus.text = feedback.status.replace("_", " ")
-            holder.tvStatus.backgroundTintList = ColorStateList.valueOf(ctx.statusColor(feedback.status))
-            holder.tvStatus.setTextColor(ctx.resolveThemeColor(R.attr.sdkColorOnStatus))
-            holder.tvStatus.contentDescription = ctx.getString(R.string.sdk_status_label, feedback.status.replace("_", " "))
+            bindStars(holder.starsRow, holder.stars, feedback.rating)
+            holder.tvStatus.bindStatusPill(feedback.status)
 
             val comment = feedback.comment?.trim().orEmpty()
-            if (comment.isEmpty()) {
-                holder.tvComment.visibility = View.GONE
-            } else {
-                holder.tvComment.visibility = View.VISIBLE
-                holder.tvComment.text = comment
-            }
+            holder.tvComment.visibility = if (comment.isEmpty()) View.GONE else View.VISIBLE
+            holder.tvComment.text = comment
 
-            holder.tvCategory.text = feedback.category
-                .replace("_", " ")
-                .replaceFirstChar { it.uppercase() }
+            holder.tvCategory.bindNeutralPill(ctx.categoryLabel(feedback.category))
+            val replies = feedback.count?.replies ?: 0
+            holder.tvReplies.visibility = if (replies > 0) View.VISIBLE else View.GONE
+            holder.tvReplies.text = ctx.resources.getQuantityString(R.plurals.sdk_replies_count, replies, replies)
 
-            holder.tvDate.text = formatDate(feedback.createdAt)
-            val isUnread = UnreadStore.isFeedbackUnread(feedback.id, feedback.count?.replies ?: 0)
+            holder.tvDate.text = ctx.relativeTime(feedback.createdAt)
+            val isUnread = UnreadStore.isFeedbackUnread(feedback.id, replies)
             holder.unreadDot.visibility = if (isUnread) View.VISIBLE else View.GONE
-            holder.unreadDot.contentDescription = if (isUnread) ctx.getString(R.string.sdk_unread_indicator) else null
+            holder.itemView.contentDescription = listOfNotNull(
+                if (isUnread) ctx.getString(R.string.sdk_unread_indicator) else null,
+                holder.starsRow.contentDescription,
+                holder.tvStatus.contentDescription,
+                holder.tvCategory.text,
+                comment.ifEmpty { null },
+                if (replies > 0) holder.tvReplies.text else null,
+                holder.tvDate.text,
+            ).joinToString(". ")
             holder.itemView.setOnClickListener { onClick(feedback) }
         }
 
@@ -307,12 +309,6 @@ class FeedbackListActivity : AppCompatActivity() {
             holder.btnLoadMore.setOnClickListener { onLoadMore() }
         }
 
-        private fun formatDate(dateStr: String): String = try {
-            val input = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-            val output = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-            input.parse(dateStr.substringBefore('.'))?.let { output.format(it) } ?: dateStr
-        } catch (_: Exception) { dateStr.substringBefore('T') }
-
         class FeedbackVH(view: View) : RecyclerView.ViewHolder(view) {
             val stars: List<ImageView> = listOf(
                 view.findViewById(R.id.star1),
@@ -321,7 +317,9 @@ class FeedbackListActivity : AppCompatActivity() {
                 view.findViewById(R.id.star4),
                 view.findViewById(R.id.star5),
             )
+            val starsRow: View = view.findViewById(R.id.starsRow)
             val tvStatus: TextView = view.findViewById(R.id.tvStatus)
+            val tvReplies: TextView = view.findViewById(R.id.tvReplies)
             val tvComment: TextView = view.findViewById(R.id.tvComment)
             val tvCategory: TextView = view.findViewById(R.id.tvCategory)
             val tvDate: TextView = view.findViewById(R.id.tvDate)

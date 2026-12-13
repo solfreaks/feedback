@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Αντιγράφηκε</string>
     <string name="sdk_copy">Αντιγραφή</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Ανοιχτό</string>
+    <string name="sdk_status_in_progress">Σε εξέλιξη</string>
+    <string name="sdk_status_resolved">Επιλύθηκε</string>
+    <string name="sdk_status_closed">Κλειστό</string>
+    <string name="sdk_status_new">Νέο</string>
+    <string name="sdk_status_acknowledged">Ελήφθη</string>
+    <string name="sdk_priority_low">Χαμηλή</string>
+    <string name="sdk_priority_medium">Μεσαία</string>
+    <string name="sdk_priority_high">Υψηλή</string>
+    <string name="sdk_priority_critical">Κρίσιμη</string>
+    <string name="sdk_category_general">Γενικά</string>
+    <string name="sdk_category_bug_report">Αναφορά σφάλματος</string>
+    <string name="sdk_category_feature_request">Αίτημα λειτουργίας</string>
+    <string name="sdk_category_suggestion">Πρόταση</string>
+    <string name="sdk_category_complaint">Παράπονο</string>
+    <string name="sdk_you">Εσείς</string>
+    <string name="sdk_updated_time">Ενημερώθηκε %1$s</string>
+    <string name="sdk_opened_time">Άνοιξε %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d απάντηση</item>
+        <item quantity="other">%d απαντήσεις</item>
+    </plurals>
 </resources>

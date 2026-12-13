@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">কপি হয়েছে</string>
     <string name="sdk_copy">কপি করুন</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">খোলা</string>
+    <string name="sdk_status_in_progress">চলছে</string>
+    <string name="sdk_status_resolved">সমাধান হয়েছে</string>
+    <string name="sdk_status_closed">বন্ধ</string>
+    <string name="sdk_status_new">নতুন</string>
+    <string name="sdk_status_acknowledged">গৃহীত</string>
+    <string name="sdk_priority_low">কম</string>
+    <string name="sdk_priority_medium">মাঝারি</string>
+    <string name="sdk_priority_high">বেশি</string>
+    <string name="sdk_priority_critical">জরুরি</string>
+    <string name="sdk_category_general">সাধারণ</string>
+    <string name="sdk_category_bug_report">বাগ রিপোর্ট</string>
+    <string name="sdk_category_feature_request">ফিচারের অনুরোধ</string>
+    <string name="sdk_category_suggestion">পরামর্শ</string>
+    <string name="sdk_category_complaint">অভিযোগ</string>
+    <string name="sdk_you">আপনি</string>
+    <string name="sdk_updated_time">আপডেট হয়েছে %1$s</string>
+    <string name="sdk_opened_time">খোলা হয়েছে %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%dটি উত্তর</item>
+        <item quantity="other">%dটি উত্তর</item>
+    </plurals>
 </resources>

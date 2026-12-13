@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">நகலெடுக்கப்பட்டது</string>
     <string name="sdk_copy">நகலெடு</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">திறந்துள்ளது</string>
+    <string name="sdk_status_in_progress">நடைபெறுகிறது</string>
+    <string name="sdk_status_resolved">தீர்க்கப்பட்டது</string>
+    <string name="sdk_status_closed">மூடப்பட்டது</string>
+    <string name="sdk_status_new">புதியது</string>
+    <string name="sdk_status_acknowledged">ஏற்கப்பட்டது</string>
+    <string name="sdk_priority_low">குறைவு</string>
+    <string name="sdk_priority_medium">நடுத்தரம்</string>
+    <string name="sdk_priority_high">அதிகம்</string>
+    <string name="sdk_priority_critical">மிக முக்கியம்</string>
+    <string name="sdk_category_general">பொது</string>
+    <string name="sdk_category_bug_report">பிழை அறிக்கை</string>
+    <string name="sdk_category_feature_request">அம்சக் கோரிக்கை</string>
+    <string name="sdk_category_suggestion">பரிந்துரை</string>
+    <string name="sdk_category_complaint">புகார்</string>
+    <string name="sdk_you">நீங்கள்</string>
+    <string name="sdk_updated_time">புதுப்பிக்கப்பட்டது %1$s</string>
+    <string name="sdk_opened_time">திறக்கப்பட்டது %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d பதில்</item>
+        <item quantity="other">%d பதில்கள்</item>
+    </plurals>
 </resources>

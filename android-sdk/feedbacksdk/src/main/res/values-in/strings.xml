@@ -138,4 +138,28 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Disalin</string>
     <string name="sdk_copy">Salin</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Terbuka</string>
+    <string name="sdk_status_in_progress">Diproses</string>
+    <string name="sdk_status_resolved">Selesai</string>
+    <string name="sdk_status_closed">Ditutup</string>
+    <string name="sdk_status_new">Baru</string>
+    <string name="sdk_status_acknowledged">Diterima</string>
+    <string name="sdk_priority_low">Rendah</string>
+    <string name="sdk_priority_medium">Sedang</string>
+    <string name="sdk_priority_high">Tinggi</string>
+    <string name="sdk_priority_critical">Kritis</string>
+    <string name="sdk_category_general">Umum</string>
+    <string name="sdk_category_bug_report">Laporan bug</string>
+    <string name="sdk_category_feature_request">Permintaan fitur</string>
+    <string name="sdk_category_suggestion">Saran</string>
+    <string name="sdk_category_complaint">Keluhan</string>
+    <string name="sdk_you">Anda</string>
+    <string name="sdk_updated_time">Diperbarui %1$s</string>
+    <string name="sdk_opened_time">Dibuka %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Periksa koneksi Anda, lalu coba lagi.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="other">%d balasan</item>
+    </plurals>
 </resources>

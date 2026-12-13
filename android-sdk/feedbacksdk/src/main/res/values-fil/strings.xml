@@ -138,4 +138,29 @@
     <!-- Clipboard -->
     <string name="sdk_copied">Nakopya</string>
     <string name="sdk_copy">Kopyahin</string>
+
+    <!-- UI refresh: labels -->
+    <string name="sdk_status_open">Bukas</string>
+    <string name="sdk_status_in_progress">Isinasagawa</string>
+    <string name="sdk_status_resolved">Nalutas na</string>
+    <string name="sdk_status_closed">Sarado</string>
+    <string name="sdk_status_new">Bago</string>
+    <string name="sdk_status_acknowledged">Natanggap</string>
+    <string name="sdk_priority_low">Mababa</string>
+    <string name="sdk_priority_medium">Katamtaman</string>
+    <string name="sdk_priority_high">Mataas</string>
+    <string name="sdk_priority_critical">Kritikal</string>
+    <string name="sdk_category_general">Pangkalahatan</string>
+    <string name="sdk_category_bug_report">Ulat ng bug</string>
+    <string name="sdk_category_feature_request">Hiling na feature</string>
+    <string name="sdk_category_suggestion">Mungkahi</string>
+    <string name="sdk_category_complaint">Reklamo</string>
+    <string name="sdk_you">Ikaw</string>
+    <string name="sdk_updated_time">Na-update %1$s</string>
+    <string name="sdk_opened_time">Binuksan %1$s</string>
+    <string name="sdk_couldnt_load_subtitle">Tingnan ang iyong koneksyon at subukang muli.</string>
+    <plurals name="sdk_replies_count">
+        <item quantity="one">%d tugon</item>
+        <item quantity="other">%d na tugon</item>
+    </plurals>
 </resources>

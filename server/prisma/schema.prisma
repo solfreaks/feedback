@@ -119,6 +119,9 @@ model Ticket {
   status      TicketStatus       @default(open)
   assignedTo  String?            @map("assigned_to")
   slaDeadline DateTime?          @map("sla_deadline")
+  /// When the ticket last moved to resolved/closed; null while open. Compared
+  /// with slaDeadline to tell whether the SLA was met or missed.
+  resolvedAt  DateTime?          @map("resolved_at")
   adminLastViewedAt DateTime?    @map("admin_last_viewed_at")
   createdAt   DateTime           @default(now()) @map("created_at")
   updatedAt   DateTime           @updatedAt @map("updated_at")

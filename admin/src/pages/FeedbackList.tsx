@@ -3,6 +3,7 @@ import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import api from "../api";
 import Avatar from "../components/Avatar";
 import type { App } from "../types";
+import { timeAgo, fullDate } from "../utils/time";
 import { FilterBar, FilterPill, FilterGroup, SearchInput } from "../components/filters/FilterBar";
 
 interface FeedbackItem {
@@ -417,62 +418,80 @@ export default function FeedbackList() {
               <span className="text-xs text-gray-500">Select all on this page</span>
             </div>
           )}
-          {/* Feedback Cards */}
+          {/* Feedback inbox — compact rows; the comment itself is the headline */}
           <div className="space-y-3">
-            {feedbacks.map((fb, idx) => (
-              <div key={fb.id} className="relative flex items-start gap-3">
+            {feedbacks.length > 0 && (
+            <ul className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
+            {feedbacks.map((fb, idx) => {
+              const lowRating = fb.rating > 0 && fb.rating <= 2;
+              return (
+              <li
+                key={fb.id}
+                className={`relative flex items-start gap-3 pl-4 transition-colors hover:bg-gray-50 ${
+                  selected.has(fb.id) ? "bg-blue-50/60" : ""
+                } ${idx === focusedIdx ? "outline outline-2 -outline-offset-2 outline-blue-400" : ""} ${
+                  lowRating ? "shadow-[inset_3px_0_0_0_var(--color-red-400)]" : ""
+                }`}
+              >
               <input
                 type="checkbox"
                 aria-label={`Select feedback from ${fb.user.name}`}
                 checked={selected.has(fb.id)}
                 onChange={() => toggleSelect(fb.id)}
-                className="rounded cursor-pointer mt-6"
+                className="rounded cursor-pointer mt-4"
               />
-              <Link to={`/feedbacks/${fb.id}`}
-                className={`flex-1 block bg-white rounded-xl border p-5 hover:border-blue-300 hover:shadow-sm transition-all ${
-                  idx === focusedIdx ? "border-blue-400 ring-2 ring-blue-100" : "border-gray-200"
-                }`}>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    {fb.isUnread && (
-                      <span
-                        className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"
-                        title="Unread — user has activity you haven't seen"
-                      />
+              <Link to={`/feedbacks/${fb.id}`} className="flex-1 min-w-0 flex items-start gap-3 py-3 pr-5">
+                <span
+                  className={`w-2 h-2 mt-3 rounded-full flex-shrink-0 ${fb.isUnread ? "bg-blue-500" : ""}`}
+                  title={fb.isUnread ? "Unread — user has activity you haven't seen" : undefined}
+                />
+                <Avatar name={fb.user.name} avatarUrl={fb.user.avatarUrl} size={28} />
+                <div className="flex-1 min-w-0">
+                  <p className={`text-sm text-gray-900 line-clamp-2 ${fb.isUnread ? "font-semibold" : "font-medium"}`}>
+                    {fb.comment || <span className="italic font-normal text-gray-400">Rating only — no comment</span>}
+                  </p>
+                  <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 min-w-0">
+                    <span className="truncate max-w-[180px]" title={fb.user.email}>{fb.user.name}</span>
+                    <span className="text-gray-300">·</span>
+                    <span className="truncate max-w-[140px]">{fb.app.name}</span>
+                    {fb._count.replies > 0 && (
+                      <span className="flex items-center gap-1 text-gray-400 flex-shrink-0" title={`${fb._count.replies} replies`}>
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                        </svg>
+                        {fb._count.replies}
+                      </span>
                     )}
-                    <Avatar name={fb.user.name} avatarUrl={fb.user.avatarUrl} size={36} />
-                    <div>
-                      <p className={`text-sm ${fb.isUnread ? "font-semibold" : "font-medium"} text-gray-900`}>{fb.user.name}</p>
-                      <p className="text-xs text-gray-400">{fb.user.email} · {fb.app.name}</p>
-                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[fb.status] || "bg-gray-100 text-gray-600"}`}>
+                  {/* Small screens: status, rating and age move under the text */}
+                  <div className="flex sm:hidden items-center gap-2 mt-1.5">
+                    <span className={`whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[fb.status] || "bg-gray-100 text-gray-600"}`}>
                       {statusLabels[fb.status] || fb.status}
                     </span>
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${categoryColors[fb.category] || "bg-gray-100 text-gray-600"}`}>
-                      {categoryLabels[fb.category] || fb.category}
-                    </span>
-                    <Stars rating={fb.rating} />
+                    <Stars rating={fb.rating} size="w-3 h-3" />
+                    <span className="ml-auto text-xs text-gray-400 whitespace-nowrap">{timeAgo(fb.createdAt)}</span>
                   </div>
                 </div>
-                {fb.comment && (
-                  <p className="mt-3 text-sm text-gray-600 line-clamp-2">{fb.comment}</p>
-                )}
-                <div className="flex items-center gap-4 mt-3 text-xs text-gray-400">
-                  <span>{new Date(fb.createdAt).toLocaleString()}</span>
-                  {fb._count.replies > 0 && (
-                    <span className="flex items-center gap-1">
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                      </svg>
-                      {fb._count.replies} replies
-                    </span>
-                  )}
+                <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+                  <span className={`hidden md:inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-medium ${categoryColors[fb.category] || "bg-gray-100 text-gray-600"}`}>
+                    {categoryLabels[fb.category] || fb.category}
+                  </span>
+                  <span className={`whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[fb.status] || "bg-gray-100 text-gray-600"}`}>
+                    {statusLabels[fb.status] || fb.status}
+                  </span>
+                  <span className="ml-1" aria-label={`${fb.rating} out of 5 stars`}>
+                    <Stars rating={fb.rating} size="w-3.5 h-3.5" />
+                  </span>
+                  <span className="w-16 text-right text-xs text-gray-400 whitespace-nowrap" title={fullDate(fb.createdAt)}>
+                    {timeAgo(fb.createdAt)}
+                  </span>
                 </div>
               </Link>
-              </div>
-            ))}
+              </li>
+              );
+            })}
+            </ul>
+            )}
 
             {feedbacks.length === 0 && (
               <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">

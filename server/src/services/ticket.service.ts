@@ -240,6 +240,23 @@ export async function addAttachment(data: {
   return prisma.ticketAttachment.create({ data });
 }
 
+const DONE_STATUSES: TicketStatus[] = ["resolved", "closed"];
+
+/**
+ * resolvedAt for a status change: set when a ticket first becomes resolved/closed
+ * (moving resolved → closed keeps the original time), cleared when it is reopened.
+ * Returns undefined when it should stay as it is.
+ */
+export function nextResolvedAt(
+  oldStatus: TicketStatus,
+  oldResolvedAt: Date | null,
+  newStatus: TicketStatus | undefined
+): Date | null | undefined {
+  if (!newStatus || newStatus === oldStatus) return undefined;
+  if (DONE_STATUSES.includes(newStatus)) return oldResolvedAt ?? new Date();
+  return null;
+}
+
 export async function updateTicket(
   ticketId: string,
   changedBy: string,
@@ -265,8 +282,16 @@ export async function updateTicket(
     updates.slaDeadline = calculateSlaDeadline(updates.priority);
   }
 
+  // resolvedAt is not history-tracked (it's derived from status), so it's set
+  // on the update payload only — after the history loop above.
+  const resolvedAt = nextResolvedAt(current.status, current.resolvedAt, updates.status);
+
   const [ticket] = await prisma.$transaction([
-    prisma.ticket.update({ where: { id: ticketId }, data: updates, include: ticketInclude }),
+    prisma.ticket.update({
+      where: { id: ticketId },
+      data: resolvedAt === undefined ? updates : { ...updates, resolvedAt },
+      include: ticketInclude,
+    }),
     ...historyEntries.map((h) =>
       prisma.ticketHistory.create({
         data: { ticketId, changedBy, ...h },
@@ -347,7 +372,10 @@ export async function mergeTicket(data: {
     // Close the duplicate + add a user-facing comment pointing to the primary
     await tx.ticket.update({
       where: { id: data.duplicateId },
-      data: { status: "closed" },
+      data: {
+        status: "closed",
+        resolvedAt: nextResolvedAt(duplicate.status, duplicate.resolvedAt, "closed"),
+      },
     });
     await tx.ticketComment.create({
       data: {

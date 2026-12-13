@@ -215,6 +215,7 @@ async function main() {
   let historyCount = 0;
   for (const ticket of tickets) {
     if (ticket.status !== "open") {
+      const changedAt = new Date(new Date(ticket.createdAt).getTime() + 86400000 * Math.random());
       await prisma.ticketHistory.create({
         data: {
           ticketId: ticket.id,
@@ -222,9 +223,12 @@ async function main() {
           field: "status",
           oldValue: "open",
           newValue: ticket.status,
-          createdAt: new Date(new Date(ticket.createdAt).getTime() + 86400000 * Math.random()),
+          createdAt: changedAt,
         },
       });
+      if (ticket.status === "resolved" || ticket.status === "closed") {
+        await prisma.ticket.update({ where: { id: ticket.id }, data: { resolvedAt: changedAt } });
+      }
       historyCount++;
     }
     if (ticket.assignedTo) {

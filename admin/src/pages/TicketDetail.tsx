@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../api";
 import type { Ticket } from "../types";
+import { ticketSla } from "../utils/sla";
+import { formatDuration } from "../utils/time";
 import Avatar from "../components/Avatar";
 import { LANGUAGE_OPTIONS, detectLanguage, QUICK_REPLY_TRANSLATIONS, TICKET_REPLY_TRANSLATIONS } from "../utils/translations";
 
@@ -39,16 +41,6 @@ function timeAgo(date: string) {
   const days = Math.floor(hrs / 24);
   if (days < 7) return `${days}d ago`;
   return new Date(date).toLocaleDateString();
-}
-
-function slaTimeLeft(deadline: string) {
-  const diff = new Date(deadline).getTime() - Date.now();
-  if (diff <= 0) return null;
-  const hrs = Math.floor(diff / 3600000);
-  const mins = Math.floor((diff % 3600000) / 60000);
-  if (hrs > 24) return `${Math.floor(hrs / 24)}d ${hrs % 24}h left`;
-  if (hrs > 0) return `${hrs}h ${mins}m left`;
-  return `${mins}m left`;
 }
 
 export default function TicketDetail() {
@@ -296,8 +288,8 @@ export default function TicketDetail() {
   }
   if (!ticket) return <div className="p-8 text-center text-red-500">Ticket not found</div>;
 
-  const slaBreach = ticket.slaDeadline && new Date(ticket.slaDeadline) < new Date() && ticket.status !== "closed" && ticket.status !== "resolved";
-  const slaRemaining = ticket.slaDeadline && !slaBreach ? slaTimeLeft(ticket.slaDeadline) : null;
+  const sla = ticketSla(ticket);
+  const slaBreach = sla.kind === "overdue";
   const sc = statusConfig[ticket.status] || statusConfig.open;
   const pc = priorityConfig[ticket.priority] || priorityConfig.medium;
 
@@ -339,10 +331,16 @@ export default function TicketDetail() {
                   SLA BREACHED
                 </span>
               )}
-              {slaRemaining && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 ring-1 ring-sky-200">
-                  {slaRemaining}
+              {sla.kind === "due" && (
+                <span className={`px-2.5 py-1 rounded-full text-xs font-medium ring-1 ${sla.urgent ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-sky-50 text-sky-700 ring-sky-200"}`}>
+                  {sla.left} left
                 </span>
+              )}
+              {sla.kind === "met" && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">SLA met</span>
+              )}
+              {sla.kind === "missed" && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 ring-1 ring-red-200">SLA missed by {sla.by}</span>
               )}
             </div>
             <h1 className="text-xl font-bold text-gray-900 mb-3">{ticket.title}</h1>
@@ -1065,84 +1063,6 @@ export default function TicketDetail() {
             </div>
           </div>
 
-          {/* Merge into another ticket */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="p-5">
-              {mergeOpen ? (
-                <div className="space-y-2">
-                  <p className="text-xs text-gray-600 font-medium">Merge this ticket into:</p>
-                  <input
-                    value={mergeTargetId}
-                    onChange={(e) => setMergeTargetId(e.target.value)}
-                    placeholder="Paste primary ticket URL or ID"
-                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                  />
-                  <textarea
-                    value={mergeReason}
-                    onChange={(e) => setMergeReason(e.target.value)}
-                    rows={2}
-                    placeholder="Reason (optional — stored as internal note)"
-                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                  />
-                  {mergeError && <p className="text-xs text-red-600">{mergeError}</p>}
-                  <p className="text-[11px] text-gray-500">
-                    Comments and attachments move to the primary. This ticket gets closed with a
-                    public comment pointing there.
-                  </p>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={performMerge}
-                      disabled={merging || !mergeTargetId.trim()}
-                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-                    >
-                      {merging ? "Merging…" : "Merge"}
-                    </button>
-                    <button
-                      onClick={() => { setMergeOpen(false); setMergeTargetId(""); setMergeReason(""); setMergeError(null); }}
-                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button onClick={() => setMergeOpen(true)}
-                  className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all flex items-center justify-center gap-2">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                  </svg>
-                  Merge duplicate…
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Delete Ticket */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="p-5">
-              {deleteTicketConfirm ? (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
-                  <p className="text-xs text-red-700 font-medium">Delete this ticket and all its comments, attachments, and history? This cannot be undone.</p>
-                  <div className="flex gap-2">
-                    <button onClick={handleDeleteTicket} disabled={deletingTicket}
-                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-all">
-                      {deletingTicket ? "Deleting..." : "Yes, Delete"}
-                    </button>
-                    <button onClick={() => setDeleteTicketConfirm(false)}
-                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-white text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button onClick={() => setDeleteTicketConfirm(true)}
-                  className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all">
-                  Delete Ticket
-                </button>
-              )}
-            </div>
-          </div>
-
           {/* Details */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-5 py-3.5 bg-gray-50 border-b border-gray-200">
@@ -1152,16 +1072,29 @@ export default function TicketDetail() {
               {/* SLA */}
               <div>
                 <label className="text-xs font-medium text-gray-400 block mb-1">SLA Deadline</label>
-                {slaBreach ? (
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                    <span className="text-sm font-bold text-red-600">Breached</span>
-                    <span className="text-xs text-red-400">{new Date(ticket.slaDeadline!).toLocaleString()}</span>
-                  </div>
-                ) : ticket.slaDeadline ? (
+                {ticket.slaDeadline ? (
                   <div>
                     <p className="text-sm text-gray-700 font-medium">{new Date(ticket.slaDeadline).toLocaleString()}</p>
-                    {slaRemaining && <p className="text-xs text-sky-600 mt-0.5">{slaRemaining}</p>}
+                    {sla.kind === "overdue" && (
+                      <p className="flex items-center gap-1.5 text-xs font-semibold text-red-600 mt-0.5">
+                        <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                        Overdue by {sla.by}
+                      </p>
+                    )}
+                    {sla.kind === "due" && (
+                      <p className={`text-xs mt-0.5 ${sla.urgent ? "text-amber-600 font-medium" : "text-sky-600"}`}>{sla.left} remaining</p>
+                    )}
+                    {sla.kind === "met" && (
+                      <p className="text-xs font-medium text-emerald-600 mt-0.5">
+                        Met — resolved {formatDuration(new Date(ticket.slaDeadline).getTime() - new Date(ticket.resolvedAt!).getTime())} early
+                      </p>
+                    )}
+                    {sla.kind === "missed" && (
+                      <p className="text-xs font-medium text-red-600 mt-0.5">Missed — resolved {sla.by} late</p>
+                    )}
+                    {sla.kind === "done" && (
+                      <p className="text-xs text-gray-400 mt-0.5">Resolved (resolution time not recorded)</p>
+                    )}
                   </div>
                 ) : (
                   <p className="text-sm text-gray-400">Not set</p>
@@ -1300,6 +1233,81 @@ export default function TicketDetail() {
                 </svg>
                 View Profile
               </Link>
+            </div>
+          </div>
+
+          {/* More actions — merge + destructive actions live last, away from triage controls */}
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="px-5 py-3.5 bg-gray-50 border-b border-gray-200">
+              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">More actions</h3>
+            </div>
+            <div className="p-5 space-y-3">
+              {mergeOpen ? (
+                <div className="space-y-2">
+                  <p className="text-xs text-gray-600 font-medium">Merge this ticket into:</p>
+                  <input
+                    value={mergeTargetId}
+                    onChange={(e) => setMergeTargetId(e.target.value)}
+                    placeholder="Paste primary ticket URL or ID"
+                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  />
+                  <textarea
+                    value={mergeReason}
+                    onChange={(e) => setMergeReason(e.target.value)}
+                    rows={2}
+                    placeholder="Reason (optional — stored as internal note)"
+                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  />
+                  {mergeError && <p className="text-xs text-red-600">{mergeError}</p>}
+                  <p className="text-[11px] text-gray-500">
+                    Comments and attachments move to the primary. This ticket gets closed with a
+                    public comment pointing there.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={performMerge}
+                      disabled={merging || !mergeTargetId.trim()}
+                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      {merging ? "Merging…" : "Merge"}
+                    </button>
+                    <button
+                      onClick={() => { setMergeOpen(false); setMergeTargetId(""); setMergeReason(""); setMergeError(null); }}
+                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => setMergeOpen(true)}
+                  className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all flex items-center justify-center gap-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                  </svg>
+                  Merge duplicate…
+                </button>
+              )}
+              {deleteTicketConfirm ? (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
+                  <p className="text-xs text-red-700 font-medium">Delete this ticket and all its comments, attachments, and history? This cannot be undone.</p>
+                  <div className="flex gap-2">
+                    <button onClick={handleDeleteTicket} disabled={deletingTicket}
+                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-all">
+                      {deletingTicket ? "Deleting..." : "Yes, Delete"}
+                    </button>
+                    <button onClick={() => setDeleteTicketConfirm(false)}
+                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-white text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => setDeleteTicketConfirm(true)}
+                  className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all">
+                  Delete Ticket
+                </button>
+              )}
             </div>
           </div>
         </div>

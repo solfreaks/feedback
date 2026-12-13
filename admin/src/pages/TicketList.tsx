@@ -4,6 +4,8 @@ import { FilterBar, FilterPill, FilterGroup, SearchInput } from "../components/f
 import api from "../api";
 import Avatar from "../components/Avatar";
 import type { Ticket, App, Analytics } from "../types";
+import { timeAgo, fullDate } from "../utils/time";
+import { ticketSla } from "../utils/sla";
 
 const priorityColors: Record<string, string> = {
   critical: "bg-red-100 text-red-700 ring-1 ring-red-200",
@@ -31,14 +33,9 @@ const statusDot: Record<string, string> = {
   closed: "bg-gray-400",
 };
 
-function slaTimeLeft(deadline: string) {
-  const diff = new Date(deadline).getTime() - Date.now();
-  if (diff <= 0) return null;
-  const hrs = Math.floor(diff / 3600000);
-  const mins = Math.floor((diff % 3600000) / 60000);
-  if (hrs > 24) return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
-  if (hrs > 0) return `${hrs}h ${mins}m`;
-  return `${mins}m`;
+/** Don't hijack clicks on controls inside a clickable row. */
+function isInteractive(target: EventTarget | null) {
+  return target instanceof HTMLElement && !!target.closest("a, button, input, select, label, textarea");
 }
 
 export default function TicketList() {
@@ -251,10 +248,6 @@ export default function TicketList() {
   const activeFilters = [appId, status, priority, assignedTo, search].filter(Boolean).length
     + (stale ? 1 : 0) + (unread ? 1 : 0);
 
-  const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  };
-
   return (
     <div>
       {/* Header */}
@@ -413,64 +406,69 @@ export default function TicketList() {
                         className="rounded cursor-pointer"
                       />
                     </th>
-                    <th className="px-6 py-3">Title</th>
-                    <th className="px-6 py-3">User</th>
-                    <th className="px-6 py-3">App</th>
-                    <th className="px-6 py-3">Priority</th>
-                    <th className="px-6 py-3">Status</th>
-                    <th className="px-6 py-3">Assignee</th>
-                    <th className="px-6 py-3">SLA</th>
-                    <th className="px-6 py-3">Created</th>
+                    <th className="px-3 py-3">Ticket</th>
+                    <th className="px-3 py-3 w-28">Priority</th>
+                    <th className="px-3 py-3 w-32">Status</th>
+                    <th className="px-3 py-3 w-44">Assignee</th>
+                    <th className="px-3 py-3 w-32">SLA</th>
+                    <th className="px-3 py-3 w-24 text-right pr-5">Created</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {tickets.map((t, idx) => {
-                    const slaBreach = t.slaDeadline && new Date(t.slaDeadline) < new Date() && t.status !== "closed" && t.status !== "resolved";
-                    const slaLeft = t.slaDeadline && !slaBreach ? slaTimeLeft(t.slaDeadline) : null;
+                    const sla = ticketSla(t);
                     const isFocused = idx === focusedIdx;
-                    // SLA red wins over stale amber; focused row overlays a ring.
-                    const rowTint = slaBreach
-                      ? "bg-red-50/50"
+                    // Overdue tickets get a red edge, stale ones amber; focused row overlays a ring.
+                    const edge = sla.kind === "overdue"
+                      ? "shadow-[inset_3px_0_0_0_var(--color-red-500)]"
                       : t.isStale
-                        ? "bg-amber-50/40"
+                        ? "shadow-[inset_3px_0_0_0_var(--color-amber-400)]"
                         : "";
                     return (
                       <tr
                         key={t.id}
-                        className={`hover:bg-gray-50 transition-colors ${rowTint} ${isFocused ? "outline outline-2 -outline-offset-2 outline-blue-400" : ""}`}
+                        onClick={(e) => { if (!isInteractive(e.target)) navigate(`/tickets/${t.id}`); }}
+                        className={`group cursor-pointer hover:bg-gray-50 transition-colors ${edge} ${selected.has(t.id) ? "bg-blue-50/60" : ""} ${isFocused ? "outline outline-2 -outline-offset-2 outline-blue-400" : ""}`}
                       >
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3 align-top">
                           <input
                             type="checkbox"
                             aria-label={`Select ${t.title}`}
                             checked={selected.has(t.id)}
                             onChange={() => toggleSelect(t.id)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="rounded cursor-pointer"
+                            className="rounded cursor-pointer mt-0.5"
                           />
                         </td>
-                        <td className="px-6 py-3.5">
-                          <div className="flex items-center gap-2">
-                            {t.isUnread && (
-                              <span
-                                className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"
-                                title="Unread — user has activity you haven't seen"
-                              />
-                            )}
-                            <Link to={`/tickets/${t.id}`} className={`text-blue-600 hover:text-blue-800 ${t.isUnread ? "font-semibold" : "font-medium"}`}>
+                        <td className="px-3 py-3 min-w-[280px]">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`w-2 h-2 rounded-full flex-shrink-0 ${t.isUnread ? "bg-blue-500" : ""}`}
+                              title={t.isUnread ? "Unread — user has activity you haven't seen" : undefined}
+                            />
+                            <Link
+                              to={`/tickets/${t.id}`}
+                              className={`truncate text-gray-900 group-hover:text-blue-700 ${t.isUnread ? "font-semibold" : "font-medium"}`}
+                              title={t.title}
+                            >
                               {t.title}
                             </Link>
                           </div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs text-gray-400 flex items-center gap-1">
-                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                              </svg>
-                              {t._count.comments}
-                            </span>
+                          <div className="flex items-center gap-2 mt-1 pl-4 text-xs text-gray-500 min-w-0">
+                            <Avatar name={t.user.name} avatarUrl={t.user.avatarUrl} size={16} />
+                            <span className="truncate max-w-[160px]">{t.user.name}</span>
+                            <span className="text-gray-300">·</span>
+                            <span className="truncate max-w-[140px] text-gray-500">{t.app.name}</span>
+                            {t._count.comments > 0 && (
+                              <span className="flex items-center gap-1 text-gray-400 flex-shrink-0" title={`${t._count.comments} comments`}>
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                </svg>
+                                {t._count.comments}
+                              </span>
+                            )}
                             {t._count.attachments > 0 && (
-                              <span className="text-xs text-gray-400 flex items-center gap-1">
-                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <span className="flex items-center gap-1 text-gray-400 flex-shrink-0" title={`${t._count.attachments} attachments`}>
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                                 </svg>
                                 {t._count.attachments}
@@ -478,61 +476,71 @@ export default function TicketList() {
                             )}
                           </div>
                         </td>
-                        <td className="px-6 py-3.5">
-                          <div className="flex items-center gap-2">
-                            <Avatar name={t.user.name} avatarUrl={t.user.avatarUrl} size={24} />
-                            <span className="text-gray-700">{t.user.name}</span>
-                          </div>
+                        <td className="px-3 py-3">
+                          <span className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-medium capitalize ${priorityColors[t.priority]}`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${priorityDot[t.priority]}`} />
+                            {t.priority}
+                          </span>
                         </td>
-                        <td className="px-6 py-3.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-gray-100 text-xs font-medium text-gray-700">{t.app.name}</span>
+                        <td className="px-3 py-3">
+                          <span className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-medium capitalize ${statusColors[t.status]}`}>
+                            {t.status.replace("_", " ")}
+                          </span>
                         </td>
-                        <td className="px-6 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${priorityColors[t.priority]}`}>{t.priority}</span>
-                        </td>
-                        <td className="px-6 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusColors[t.status]}`}>{t.status.replace("_", " ")}</span>
-                        </td>
-                        <td className="px-6 py-3.5">
+                        <td className="px-3 py-3">
                           {t.assignee ? (
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 min-w-0">
                               <Avatar name={t.assignee.name} avatarUrl={t.assignee.avatarUrl} size={20} />
-                              <span className="text-gray-600 text-xs">{t.assignee.name}</span>
+                              <span className="text-gray-700 text-xs truncate">{t.assignee.name}</span>
                             </div>
                           ) : (
-                            <span className="text-gray-300 text-xs">Unassigned</span>
+                            <span className="inline-flex items-center gap-1.5 text-xs text-gray-400">
+                              <span className="w-5 h-5 rounded-full border border-dashed border-gray-300" aria-hidden="true" />
+                              Unassigned
+                            </span>
                           )}
                         </td>
-                        <td className="px-6 py-3.5">
-                          {slaBreach ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-100 text-xs font-bold text-red-700 ring-1 ring-red-200">
-                              <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
-                              BREACHED
+                        <td className="px-3 py-3" title={t.slaDeadline ? `Deadline: ${fullDate(t.slaDeadline)}` : undefined}>
+                          {sla.kind === "overdue" ? (
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded bg-red-50 text-xs font-semibold text-red-700 ring-1 ring-red-200">
+                              <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                              Overdue {sla.by}
                             </span>
-                          ) : slaLeft ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-50 text-xs font-medium text-sky-700 ring-1 ring-sky-200">
-                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          ) : sla.kind === "due" ? (
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded text-xs font-medium ring-1 ${sla.urgent ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-gray-50 text-gray-600 ring-gray-200"}`}>
+                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
-                              {slaLeft}
+                              {sla.left} left
                             </span>
-                          ) : t.status === "resolved" || t.status === "closed" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-xs font-medium text-emerald-600 ring-1 ring-emerald-200">
-                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          ) : sla.kind === "met" ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                               </svg>
                               Met
                             </span>
+                          ) : sla.kind === "missed" ? (
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-red-600/80" title={t.resolvedAt ? `Resolved ${fullDate(t.resolvedAt)}` : undefined}>
+                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                              </svg>
+                              Missed by {sla.by}
+                            </span>
+                          ) : sla.kind === "done" ? (
+                            <span className="text-xs text-gray-400" title="Resolved before resolution times were recorded">Done</span>
                           ) : (
                             <span className="text-gray-300">—</span>
                           )}
                         </td>
-                        <td className="px-6 py-3.5 text-gray-500 text-xs">{formatDate(t.createdAt)}</td>
+                        <td className="px-3 py-3 pr-5 text-right text-xs text-gray-500 whitespace-nowrap" title={fullDate(t.createdAt)}>
+                          {timeAgo(t.createdAt)}
+                        </td>
                       </tr>
                     );
                   })}
                   {tickets.length === 0 && (
-                    <tr><td colSpan={9} className="px-6 py-12 text-center text-gray-400">
+                    <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">
                       <div className="flex flex-col items-center gap-2">
                         <svg className="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />

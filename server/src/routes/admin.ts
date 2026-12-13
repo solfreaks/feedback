@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, TicketStatus } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
 import path from "path";
 import fs from "fs";
@@ -466,11 +466,20 @@ router.get("/my-dashboard", async (req: Request, res: Response) => {
       where: { ...scopeWhere, assignedTo: null, status: { in: ["open", "in_progress"] } },
     });
 
-    // SLA compliance (scoped)
-    const [totalActive, slaMet] = await Promise.all([
-      prisma.ticket.count({ where: { ...scopeWhere, status: { in: ["open", "in_progress"] }, slaDeadline: { not: null } } }),
-      prisma.ticket.count({ where: { ...scopeWhere, status: { in: ["open", "in_progress"] }, slaDeadline: { gte: now } } }),
+    // SLA compliance (scoped): active tickets count as met while on track and
+    // breached once overdue; resolved/closed tickets count by whether they were
+    // resolved before the deadline. Done tickets with no recorded resolvedAt
+    // (legacy data) are left out rather than guessed.
+    const active = { in: ["open", "in_progress"] as TicketStatus[] };
+    const done = { in: ["resolved", "closed"] as TicketStatus[] };
+    const [activeOnTrack, activeOverdue, doneMet, doneMissed] = await Promise.all([
+      prisma.ticket.count({ where: { ...scopeWhere, status: active, slaDeadline: { gte: now } } }),
+      prisma.ticket.count({ where: { ...scopeWhere, status: active, slaDeadline: { lt: now } } }),
+      prisma.ticket.count({ where: { ...scopeWhere, status: done, slaDeadline: { not: null }, resolvedAt: { lte: prisma.ticket.fields.slaDeadline } } }),
+      prisma.ticket.count({ where: { ...scopeWhere, status: done, slaDeadline: { not: null }, resolvedAt: { gt: prisma.ticket.fields.slaDeadline } } }),
     ]);
+    const slaMet = activeOnTrack + doneMet;
+    const slaTotal = slaMet + activeOverdue + doneMissed;
 
     // Workload: tickets per admin (open/in_progress)
     const workloadRaw = await prisma.ticket.groupBy({
@@ -522,10 +531,10 @@ router.get("/my-dashboard", async (req: Request, res: Response) => {
       },
       unassignedCount,
       slaCompliance: {
-        total: totalActive,
+        total: slaTotal,
         met: slaMet,
-        breached: totalActive - slaMet,
-        rate: totalActive > 0 ? Math.round((slaMet / totalActive) * 100) : 100,
+        breached: slaTotal - slaMet,
+        rate: slaTotal > 0 ? Math.round((slaMet / slaTotal) * 100) : 100,
       },
       workload,
       activity,

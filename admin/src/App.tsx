@@ -1,16 +1,53 @@
-import { useState, useEffect, useCallback } from "react";
-import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, Navigate, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import TicketList from "./pages/TicketList";
-import TicketDetail from "./pages/TicketDetail";
-import FeedbackList from "./pages/FeedbackList";
-import FeedbackDetail from "./pages/FeedbackDetail";
-import Apps from "./pages/Apps";
-import AppDetail from "./pages/AppDetail";
-import Announcements from "./pages/Announcements";
-import Users from "./pages/Users";
-import Settings from "./pages/Settings";
+
+// Pages are code-split: each one downloads the first time it's opened, so the
+// login screen and first page load fast (Recharts only ships with the Dashboard).
+const pageLoaders = {
+  dashboard: () => import("./pages/Dashboard"),
+  tickets: () => import("./pages/TicketList"),
+  ticketDetail: () => import("./pages/TicketDetail"),
+  feedbacks: () => import("./pages/FeedbackList"),
+  feedbackDetail: () => import("./pages/FeedbackDetail"),
+  apps: () => import("./pages/Apps"),
+  appDetail: () => import("./pages/AppDetail"),
+  announcements: () => import("./pages/Announcements"),
+  users: () => import("./pages/Users"),
+  settings: () => import("./pages/Settings"),
+};
+const Dashboard = lazy(pageLoaders.dashboard);
+const TicketList = lazy(pageLoaders.tickets);
+const TicketDetail = lazy(pageLoaders.ticketDetail);
+const FeedbackList = lazy(pageLoaders.feedbacks);
+const FeedbackDetail = lazy(pageLoaders.feedbackDetail);
+const Apps = lazy(pageLoaders.apps);
+const AppDetail = lazy(pageLoaders.appDetail);
+const Announcements = lazy(pageLoaders.announcements);
+const Users = lazy(pageLoaders.users);
+const Settings = lazy(pageLoaders.settings);
+
+// Start downloading a page's code on hover/focus of its nav link.
+const prefetchByPath: Record<string, () => Promise<unknown>> = {
+  "/": pageLoaders.dashboard,
+  "/tickets": () => Promise.all([pageLoaders.tickets(), pageLoaders.ticketDetail()]),
+  "/feedbacks": () => Promise.all([pageLoaders.feedbacks(), pageLoaders.feedbackDetail()]),
+  "/users": pageLoaders.users,
+  "/apps": () => Promise.all([pageLoaders.apps(), pageLoaders.appDetail()]),
+  "/announcements": pageLoaders.announcements,
+  "/settings": pageLoaders.settings,
+};
+function prefetchPage(path: string) {
+  prefetchByPath[path]?.().catch(() => {});
+}
+
+function PageFallback() {
+  return (
+    <div className="flex items-center justify-center py-24" role="status" aria-label="Loading">
+      <div className="w-8 h-8 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin" />
+    </div>
+  );
+}
 import NotificationDropdown from "./components/NotificationDropdown";
 import Avatar from "./components/Avatar";
 import api from "./api";
@@ -83,7 +120,10 @@ const pageTitles: Record<string, string> = {
   "/settings": "Settings",
 };
 
-function Layout({ children }: { children: React.ReactNode }) {
+// Minimum time between sidebar badge refreshes triggered by navigation.
+const NAV_COUNTS_MIN_INTERVAL = 30_000;
+
+function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -95,8 +135,12 @@ function Layout({ children }: { children: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
 
-  // Fetch nav counts
-  useEffect(() => {
+  // Fetch nav counts — the layout now stays mounted across pages, so refresh on
+  // navigation/focus at most every 30s instead of 3 API calls per click.
+  const lastCountsFetch = useRef(0);
+  const fetchCounts = useCallback(() => {
+    if (Date.now() - lastCountsFetch.current < NAV_COUNTS_MIN_INTERVAL) return;
+    lastCountsFetch.current = Date.now();
     Promise.all([
       api.get("/admin/analytics").catch(() => ({ data: { overview: { openTickets: 0 } } })),
       api.get("/admin/feedback-stats").catch(() => ({ data: { totalFeedbacks: 0 } })),
@@ -109,7 +153,15 @@ function Layout({ children }: { children: React.ReactNode }) {
         totalApps: Array.isArray(appsRes.data) ? appsRes.data.length : 0,
       });
     });
-  }, [location.pathname]);
+  }, []);
+
+  useEffect(() => { fetchCounts(); }, [location.pathname, fetchCounts]);
+
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === "visible") fetchCounts(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [fetchCounts]);
 
   const toggleCollapsed = useCallback(() => {
     setCollapsed((prev) => {
@@ -173,6 +225,8 @@ function Layout({ children }: { children: React.ReactNode }) {
     return (
       <Link key={item.to} to={item.to} title={collapsed ? item.label : undefined}
         onClick={() => setMobileOpen(false)}
+        onMouseEnter={() => prefetchPage(item.to)}
+        onFocus={() => prefetchPage(item.to)}
         className={`group flex items-center gap-3 rounded-xl transition-all duration-150 ${
           collapsed ? "justify-center px-0 py-2.5 mx-auto w-11 h-11" : "px-3 py-2"
         } ${
@@ -404,7 +458,9 @@ function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Page content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
@@ -418,16 +474,18 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
-        <Route path="/tickets" element={<ProtectedRoute><Layout><TicketList /></Layout></ProtectedRoute>} />
-        <Route path="/tickets/:id" element={<ProtectedRoute><Layout><TicketDetail /></Layout></ProtectedRoute>} />
-        <Route path="/feedbacks" element={<ProtectedRoute><Layout><FeedbackList /></Layout></ProtectedRoute>} />
-        <Route path="/feedbacks/:id" element={<ProtectedRoute><Layout><FeedbackDetail /></Layout></ProtectedRoute>} />
-        <Route path="/apps" element={<ProtectedRoute><Layout><Apps /></Layout></ProtectedRoute>} />
-        <Route path="/apps/:id" element={<ProtectedRoute><Layout><AppDetail /></Layout></ProtectedRoute>} />
-        <Route path="/announcements" element={<ProtectedRoute><Layout><Announcements /></Layout></ProtectedRoute>} />
-        <Route path="/users" element={<ProtectedRoute><Layout><Users /></Layout></ProtectedRoute>} />
-        <Route path="/settings" element={<ProtectedRoute><Layout><Settings /></Layout></ProtectedRoute>} />
+        <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/tickets" element={<TicketList />} />
+          <Route path="/tickets/:id" element={<TicketDetail />} />
+          <Route path="/feedbacks" element={<FeedbackList />} />
+          <Route path="/feedbacks/:id" element={<FeedbackDetail />} />
+          <Route path="/apps" element={<Apps />} />
+          <Route path="/apps/:id" element={<AppDetail />} />
+          <Route path="/announcements" element={<Announcements />} />
+          <Route path="/users" element={<Users />} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

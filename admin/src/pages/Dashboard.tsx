@@ -180,9 +180,19 @@ export default function Dashboard() {
   useEffect(() => {
     setAnimated(false);
     fetchData(dateRange);
-    // Auto-refresh every 30s
-    timerRef.current = setInterval(() => fetchData(dateRange), 30000);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    // Auto-refresh every 30s — but only while the tab is visible. Refresh
+    // immediately when the admin comes back to the tab.
+    timerRef.current = setInterval(() => {
+      if (document.visibilityState === "visible") fetchData(dateRange);
+    }, 30000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") fetchData(dateRange);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [dateRange, fetchData]);
 
   // Derived values (safe to compute even while loading, using nullish defaults)
@@ -493,7 +503,7 @@ export default function Dashboard() {
         {/* SLA Compliance Gauge */}
         <div className="bg-white rounded-2xl border border-gray-200 p-6">
           <h2 className="font-semibold text-gray-900 mb-1">SLA Compliance</h2>
-          <p className="text-xs text-gray-400 mb-4">Active tickets meeting SLA deadline</p>
+          <p className="text-xs text-gray-400 mb-4">Tickets resolved or on track within SLA</p>
           <div className="flex flex-col items-center">
             <div className="relative w-32 h-32">
               <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 120 120">

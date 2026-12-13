@@ -4,10 +4,11 @@ import api from "../api";
 import type { App, UserDetail } from "../types";
 import Avatar from "../components/Avatar";
 import { FilterBar, FilterPill, FilterGroup, SearchInput } from "../components/filters/FilterBar";
+import { PageHeader, SummaryStrip } from "../components/ui";
 
 const roleDot: Record<string, string> = {
-  super_admin: "bg-purple-500",
-  admin: "bg-blue-500",
+  super_admin: "bg-dusk-500",
+  admin: "bg-pine-500",
   user: "bg-gray-400",
 };
 
@@ -121,8 +122,8 @@ export default function Users() {
 
   const roleBadge = (role: string) => {
     const styles: Record<string, string> = {
-      super_admin: "bg-purple-100 text-purple-700 ring-1 ring-purple-200",
-      admin: "bg-blue-100 text-blue-700 ring-1 ring-blue-200",
+      super_admin: "bg-dusk-100 text-dusk-700 ring-1 ring-dusk-200",
+      admin: "bg-pine-100 text-pine-700 ring-1 ring-pine-200",
       user: "bg-gray-100 text-gray-600 ring-1 ring-gray-200",
     };
     return <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${styles[role] || styles.user}`}>{role.replace("_", " ")}</span>;
@@ -147,50 +148,33 @@ export default function Users() {
   };
 
   const statusBadge: Record<string, string> = {
-    open: "bg-blue-100 text-blue-700",
-    in_progress: "bg-violet-100 text-violet-700",
-    resolved: "bg-emerald-100 text-emerald-700",
+    open: "bg-pine-100 text-pine-700",
+    in_progress: "bg-dusk-100 text-dusk-700",
+    resolved: "bg-pine-100 text-pine-700",
     closed: "bg-gray-100 text-gray-600",
   };
   const priorityBadge: Record<string, string> = {
-    critical: "bg-red-100 text-red-700",
-    high: "bg-orange-100 text-orange-700",
-    medium: "bg-amber-100 text-amber-700",
-    low: "bg-emerald-100 text-emerald-700",
+    critical: "bg-brick-100 text-brick-700",
+    high: "bg-ochre-100 text-ochre-700",
+    medium: "bg-ochre-100 text-ochre-700",
+    low: "bg-pine-100 text-pine-700",
   };
 
   return (
     <div className="flex gap-6">
       {/* Users list */}
       <div className={selectedUser ? "flex-1 min-w-0" : "w-full"}>
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Users</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage all registered users</p>
+        <div className="space-y-5 mb-5">
+          <PageHeader title="Users" description="People who signed in from your apps, and the admins who answer them" />
+          {userStats && (
+            <SummaryStrip items={[
+              { label: "Users", value: userStats.total },
+              { label: "Admins", value: userStats.admins },
+              { label: "Active in last 7 days", value: userStats.activeRecent },
+              { label: "Banned", value: userStats.banned, tone: userStats.banned > 0 ? "alert" : "muted" },
+            ]} />
+          )}
         </div>
-
-        {/* Stats Cards */}
-        {userStats && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-            {[
-              { label: "Total Users", value: userStats.total, icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z", bg: "bg-blue-50", text: "text-blue-600" },
-              { label: "Admins", value: userStats.admins, icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z", bg: "bg-purple-50", text: "text-purple-600" },
-              { label: "Active (7d)", value: userStats.activeRecent, icon: "M13 10V3L4 14h7v7l9-11h-7z", bg: "bg-emerald-50", text: "text-emerald-600" },
-              { label: "Banned", value: userStats.banned, icon: "M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636", bg: "bg-red-50", text: "text-red-600" },
-            ].map((s) => (
-              <div key={s.label} className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${s.bg}`}>
-                  <svg className={`w-5 h-5 ${s.text}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={s.icon} />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">{s.value}</p>
-                  <p className="text-[11px] text-gray-500 font-medium">{s.label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
 
         {/* Filter bar. Role = primary axis; banned/app = secondary. */}
         <FilterBar
@@ -222,13 +206,13 @@ export default function Users() {
                   label="Active"
                   active={bannedFilter === "false"}
                   onClick={() => { setBannedFilter(bannedFilter === "false" ? "" : "false"); setPage(1); }}
-                  dot="bg-emerald-500"
+                  dot="bg-pine-500"
                 />
                 <FilterPill
                   label="Banned"
                   active={bannedFilter === "true"}
                   onClick={() => { setBannedFilter(bannedFilter === "true" ? "" : "true"); setPage(1); }}
-                  dot="bg-red-500"
+                  dot="bg-brick-500"
                 />
               </FilterGroup>
               {apps.length > 0 && (
@@ -260,31 +244,31 @@ export default function Users() {
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           {loading ? (
             <div className="flex items-center justify-center h-48">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pine-600" />
             </div>
           ) : (
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Apps</th>
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Last Active</th>
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500">User</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500">Role</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500">Apps</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500">Activity</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500">Status</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500">Last Active</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-500">Joined</th>
                   <th className="px-5 py-3" />
                 </tr>
               </thead>
               <tbody>
                 {users.map((u) => (
-                  <tr key={u.id} className={`border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors ${selectedUser?.id === u.id ? "bg-blue-50" : ""}`}
+                  <tr key={u.id} className={`border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors ${selectedUser?.id === u.id ? "bg-pine-50" : ""}`}
                     onClick={() => viewUser(u.id)}>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className="relative">
                           <Avatar name={u.name} avatarUrl={u.avatarUrl} size={36} />
-                          <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${u.isBanned ? "bg-red-500" : "bg-emerald-500"}`} />
+                          <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${u.isBanned ? "bg-brick-500" : "bg-pine-500"}`} />
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">{u.name}</p>
@@ -297,7 +281,7 @@ export default function Users() {
                       {(u as any).apps?.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {(u as any).apps.slice(0, 3).map((a: { id: string; name: string }) => (
-                            <span key={a.id} className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-100">{a.name}</span>
+                            <span key={a.id} className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-pine-50 text-pine-700 border border-pine-100">{a.name}</span>
                           ))}
                           {(u as any).apps.length > 3 && (
                             <span className="px-1.5 py-0.5 rounded-full text-[10px] text-gray-400">+{(u as any).apps.length - 3}</span>
@@ -325,9 +309,9 @@ export default function Users() {
                     </td>
                     <td className="px-5 py-3.5">
                       {u.isBanned ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-700 ring-1 ring-red-200">Banned</span>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-brick-100 text-brick-700 ring-1 ring-brick-200">Banned</span>
                       ) : (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">Active</span>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-pine-100 text-pine-700 ring-1 ring-pine-200">Active</span>
                       )}
                     </td>
                     <td className="px-5 py-3.5 text-gray-500 text-xs">{timeAgo(u.lastActiveAt)}</td>
@@ -364,7 +348,7 @@ export default function Users() {
                   return (
                     <button key={p} onClick={() => setPage(p)}
                       className={`w-8 h-8 rounded-lg text-xs font-medium transition-colors ${
-                        p === page ? "bg-blue-600 text-white" : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
+                        p === page ? "bg-pine-600 text-white" : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
                       }`}>
                       {p}
                     </button>
@@ -397,7 +381,7 @@ export default function Users() {
 
             {detailLoading ? (
               <div className="flex items-center justify-center h-48">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pine-600" />
               </div>
             ) : (
               <div className="p-5 space-y-5 max-h-[calc(100vh-140px)] overflow-y-auto">
@@ -405,7 +389,7 @@ export default function Users() {
                 <div className="flex items-center gap-3">
                   <div className="relative">
                     <Avatar name={selectedUser.name} avatarUrl={selectedUser.avatarUrl} size={56} />
-                    <span className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-white ${selectedUser.isBanned ? "bg-red-500" : "bg-emerald-500"}`} />
+                    <span className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-white ${selectedUser.isBanned ? "bg-brick-500" : "bg-pine-500"}`} />
                   </div>
                   <div>
                     <p className="font-semibold text-gray-900 text-lg">{selectedUser.name}</p>
@@ -415,17 +399,17 @@ export default function Users() {
 
                 {/* Stats */}
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-3 text-center">
-                    <p className="text-xl font-bold text-blue-700">{selectedUser._count.tickets}</p>
-                    <p className="text-[10px] text-blue-600/70 font-medium">Tickets</p>
+                  <div className="bg-gradient-to-br from-pine-50 to-pine-100/50 rounded-xl p-3 text-center">
+                    <p className="text-xl font-semibold text-pine-700">{selectedUser._count.tickets}</p>
+                    <p className="text-[10px] text-pine-600/70 font-medium">Tickets</p>
                   </div>
-                  <div className="bg-gradient-to-br from-violet-50 to-violet-100/50 rounded-xl p-3 text-center">
-                    <p className="text-xl font-bold text-violet-700">{selectedUser._count.feedbacks}</p>
-                    <p className="text-[10px] text-violet-600/70 font-medium">Feedbacks</p>
+                  <div className="bg-gradient-to-br from-dusk-50 to-dusk-100/50 rounded-xl p-3 text-center">
+                    <p className="text-xl font-semibold text-dusk-700">{selectedUser._count.feedbacks}</p>
+                    <p className="text-[10px] text-dusk-600/70 font-medium">Feedbacks</p>
                   </div>
-                  <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-3 text-center">
-                    <p className="text-xl font-bold text-amber-700">{selectedUser._count.comments || 0}</p>
-                    <p className="text-[10px] text-amber-600/70 font-medium">Comments</p>
+                  <div className="bg-gradient-to-br from-ochre-50 to-ochre-100/50 rounded-xl p-3 text-center">
+                    <p className="text-xl font-semibold text-ochre-700">{selectedUser._count.comments || 0}</p>
+                    <p className="text-[10px] text-ochre-600/70 font-medium">Comments</p>
                   </div>
                 </div>
 
@@ -434,7 +418,7 @@ export default function Users() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-500">Role</span>
                     <select value={selectedUser.role} onChange={(e) => updateRole(selectedUser.id, e.target.value)}
-                      className="text-xs font-medium border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white focus:ring-2 focus:ring-blue-500/20 outline-none">
+                      className="text-xs font-medium border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white focus:ring-2 focus:ring-pine-500/20 outline-none">
                       <option value="user">User</option>
                       <option value="admin">Admin</option>
                       <option value="super_admin">Super Admin</option>
@@ -443,9 +427,9 @@ export default function Users() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-500">Status</span>
                     {selectedUser.isBanned ? (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-700">Banned</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-brick-100 text-brick-700">Banned</span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">Active</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-pine-100 text-pine-700">Active</span>
                     )}
                   </div>
                   <div className="flex items-center justify-between text-sm">
@@ -472,10 +456,10 @@ export default function Users() {
                 {/* Linked Apps */}
                 {(selectedUser as any).apps?.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Linked Apps</p>
+                    <p className="text-xs font-semibold text-gray-500 mb-2">Linked Apps</p>
                     <div className="flex flex-wrap gap-1.5">
                       {(selectedUser as any).apps.map((a: { id: string; name: string }) => (
-                        <Link key={a.id} to={`/apps?id=${a.id}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100 transition-colors">
+                        <Link key={a.id} to={`/apps?id=${a.id}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-pine-50 text-pine-700 border border-pine-100 hover:bg-pine-100 transition-colors">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 002.25-2.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v2.25A2.25 2.25 0 006 10.5zm0 9.75h2.25A2.25 2.25 0 0010.5 18v-2.25a2.25 2.25 0 00-2.25-2.25H6a2.25 2.25 0 00-2.25 2.25V18A2.25 2.25 0 006 20.25zm9.75-9.75H18a2.25 2.25 0 002.25-2.25V6A2.25 2.25 0 0018 3.75h-2.25A2.25 2.25 0 0013.5 6v2.25a2.25 2.25 0 002.25 2.25z" /></svg>
                           {a.name}
                         </Link>
@@ -489,18 +473,18 @@ export default function Users() {
                   <button onClick={() => toggleBan(selectedUser.id, !selectedUser.isBanned)}
                     className={`w-full py-2.5 rounded-xl text-sm font-medium transition-all ${
                       selectedUser.isBanned
-                        ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm"
-                        : "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"
+                        ? "bg-pine-600 text-white hover:bg-pine-700 shadow-sm"
+                        : "bg-brick-50 text-brick-700 hover:bg-brick-100 border border-brick-200"
                     }`}>
                     {selectedUser.isBanned ? "Unban User" : "Ban User"}
                   </button>
 
                   {deleteConfirm === selectedUser.id ? (
-                    <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
-                      <p className="text-xs text-red-700 font-medium">Delete this user and all their data? This cannot be undone.</p>
+                    <div className="bg-brick-50 border border-brick-200 rounded-xl p-3 space-y-2">
+                      <p className="text-xs text-brick-700 font-medium">Delete this user and all their data? This cannot be undone.</p>
                       <div className="flex gap-2">
                         <button onClick={() => handleDeleteUser(selectedUser.id)} disabled={deletingUser}
-                          className="flex-1 py-2 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-all">
+                          className="flex-1 py-2 rounded-lg text-xs font-medium bg-brick-600 text-white hover:bg-brick-700 disabled:opacity-50 transition-all">
                           {deletingUser ? "Deleting..." : "Yes, Delete"}
                         </button>
                         <button onClick={() => setDeleteConfirm(null)}
@@ -511,7 +495,7 @@ export default function Users() {
                     </div>
                   ) : (
                     <button onClick={() => setDeleteConfirm(selectedUser.id)}
-                      className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all">
+                      className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-brick-600 border border-brick-200 hover:bg-brick-50 transition-all">
                       Delete User
                     </button>
                   )}
@@ -520,10 +504,10 @@ export default function Users() {
                 {/* Recent tickets */}
                 {selectedUser.recentTickets && selectedUser.recentTickets.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Recent Tickets</p>
+                    <p className="text-xs font-semibold text-gray-500 mb-2">Recent Tickets</p>
                     <div className="space-y-1.5">
                       {selectedUser.recentTickets.map((t) => (
-                        <Link key={t.id} to={`/tickets/${t.id}`} className="block bg-gray-50 rounded-lg p-3 text-xs hover:bg-blue-50 hover:ring-1 hover:ring-blue-200 transition-all cursor-pointer">
+                        <Link key={t.id} to={`/tickets/${t.id}`} className="block bg-gray-50 rounded-lg p-3 text-xs hover:bg-pine-50 hover:ring-1 hover:ring-pine-200 transition-all cursor-pointer">
                           <p className="font-medium text-gray-900 truncate">{t.title}</p>
                           <div className="flex items-center gap-2 mt-1.5">
                             <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${statusBadge[t.status] || "bg-gray-100"}`}>{t.status}</span>
@@ -538,13 +522,13 @@ export default function Users() {
                 {/* Recent feedbacks */}
                 {selectedUser.recentFeedbacks && selectedUser.recentFeedbacks.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Recent Feedbacks</p>
+                    <p className="text-xs font-semibold text-gray-500 mb-2">Recent Feedbacks</p>
                     <div className="space-y-1.5">
                       {selectedUser.recentFeedbacks.map((f) => (
-                        <Link key={f.id} to={`/feedbacks/${f.id}`} className="block bg-gray-50 rounded-lg p-3 text-xs hover:bg-blue-50 hover:ring-1 hover:ring-blue-200 transition-all cursor-pointer">
+                        <Link key={f.id} to={`/feedbacks/${f.id}`} className="block bg-gray-50 rounded-lg p-3 text-xs hover:bg-pine-50 hover:ring-1 hover:ring-pine-200 transition-all cursor-pointer">
                           <div className="flex items-center gap-1.5">
                             {[1, 2, 3, 4, 5].map((s) => (
-                              <svg key={s} className={`w-3 h-3 ${s <= f.rating ? "text-yellow-400" : "text-gray-200"}`}
+                              <svg key={s} className={`w-3 h-3 ${s <= f.rating ? "text-ochre-400" : "text-gray-200"}`}
                                 fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                               </svg>

@@ -6,31 +6,19 @@ import Avatar from "../components/Avatar";
 import type { Ticket, App, Analytics } from "../types";
 import { timeAgo, fullDate } from "../utils/time";
 import { ticketSla } from "../utils/sla";
-
-const priorityColors: Record<string, string> = {
-  critical: "bg-red-100 text-red-700 ring-1 ring-red-200",
-  high: "bg-orange-100 text-orange-700 ring-1 ring-orange-200",
-  medium: "bg-amber-100 text-amber-700 ring-1 ring-amber-200",
-  low: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200",
-};
-const statusColors: Record<string, string> = {
-  open: "bg-blue-100 text-blue-700 ring-1 ring-blue-200",
-  in_progress: "bg-violet-100 text-violet-700 ring-1 ring-violet-200",
-  resolved: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200",
-  closed: "bg-gray-100 text-gray-600 ring-1 ring-gray-200",
-};
+import { PageHeader, SummaryStrip, StatusMark, PriorityMark } from "../components/ui";
 
 const priorityDot: Record<string, string> = {
-  critical: "bg-red-500",
-  high: "bg-orange-500",
-  medium: "bg-amber-500",
-  low: "bg-emerald-500",
+  critical: "bg-brick-500",
+  high: "bg-gray-700",
+  medium: "bg-gray-500",
+  low: "bg-gray-300",
 };
 const statusDot: Record<string, string> = {
-  open: "bg-blue-500",
-  in_progress: "bg-violet-500",
-  resolved: "bg-emerald-500",
-  closed: "bg-gray-400",
+  open: "bg-gray-400",
+  in_progress: "bg-dusk-500",
+  resolved: "bg-pine-600",
+  closed: "bg-gray-300",
 };
 
 /** Don't hijack clicks on controls inside a clickable row. */
@@ -249,47 +237,29 @@ export default function TicketList() {
     + (stale ? 1 : 0) + (unread ? 1 : 0);
 
   return (
-    <div>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tickets</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage support tickets across all apps</p>
-        </div>
-        <button
-          onClick={exportCsv}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-colors"
-          title="Export current results as CSV"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Export CSV
-        </button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Tickets"
+        description={`${stats?.totalTickets ?? total} tickets across all apps`}
+        actions={
+          <button onClick={exportCsv} title="Export current results as CSV"
+            className="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-gray-200 bg-white text-[13px] font-medium text-gray-700 hover:bg-gray-50">
+            <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
+        }
+      />
 
-      {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-          {[
-            { label: "Total Tickets", value: stats.totalTickets, bg: "bg-blue-50", text: "text-blue-600", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" },
-            { label: "Open", value: stats.openTickets, bg: "bg-amber-50", text: "text-amber-600", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
-            { label: "Critical", value: stats.criticalOpen, bg: "bg-red-50", text: "text-red-600", icon: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" },
-            { label: "SLA Breached", value: stats.slaBreached, bg: "bg-rose-50", text: "text-rose-600", icon: "M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" },
-          ].map((s) => (
-            <div key={s.label} className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${s.bg}`}>
-                <svg className={`w-5 h-5 ${s.text}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={s.icon} />
-                </svg>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-gray-900">{s.value}</p>
-                <p className="text-[11px] text-gray-500 font-medium">{s.label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <SummaryStrip items={[
+          { label: "Open", value: stats.openTickets, to: "/tickets?status=open" },
+          { label: "In progress", value: stats.inProgressTickets, to: "/tickets?status=in_progress" },
+          { label: "Critical", value: stats.criticalOpen, to: "/tickets?priority=critical", tone: stats.criticalOpen > 0 ? "alert" : "muted" },
+          { label: "SLA breached", value: stats.slaBreached, tone: stats.slaBreached > 0 ? "alert" : "muted" },
+          { label: "Resolved", value: stats.resolvedTickets + stats.closedTickets, to: "/tickets?status=resolved" },
+        ]} />
       )}
 
       {/* Filter bar. Primary axis is status (most-used); everything else
@@ -311,13 +281,13 @@ export default function TicketList() {
               label="Unread"
               active={unread}
               onClick={() => toggleBoolFilter("unread")}
-              dot="bg-blue-500"
+              dot="bg-pine-500"
             />
             <FilterPill
               label="Stale · 24h+"
               active={stale}
               onClick={() => toggleBoolFilter("stale")}
-              dot="bg-amber-500"
+              dot="bg-ochre-500"
             />
           </>
         }
@@ -386,8 +356,10 @@ export default function TicketList() {
       />
 
       {loading ? (
-        <div className="flex items-center justify-center h-40">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100" aria-busy="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="px-5 py-3.5"><div className="sdk-skeleton h-4 w-1/2" /><div className="sdk-skeleton h-3 w-1/4 mt-2" /></div>
+          ))}
         </div>
       ) : (
         <>
@@ -396,7 +368,7 @@ export default function TicketList() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-200">
+                  <tr className="text-left text-[12.5px] font-medium text-gray-500 border-b border-gray-200">
                     <th className="px-4 py-3 w-10">
                       <input
                         type="checkbox"
@@ -420,15 +392,15 @@ export default function TicketList() {
                     const isFocused = idx === focusedIdx;
                     // Overdue tickets get a red edge, stale ones amber; focused row overlays a ring.
                     const edge = sla.kind === "overdue"
-                      ? "shadow-[inset_3px_0_0_0_var(--color-red-500)]"
+                      ? "shadow-[inset_3px_0_0_0_var(--color-brick-500)]"
                       : t.isStale
-                        ? "shadow-[inset_3px_0_0_0_var(--color-amber-400)]"
+                        ? "shadow-[inset_3px_0_0_0_var(--color-ochre-400)]"
                         : "";
                     return (
                       <tr
                         key={t.id}
                         onClick={(e) => { if (!isInteractive(e.target)) navigate(`/tickets/${t.id}`); }}
-                        className={`group cursor-pointer hover:bg-gray-50 transition-colors ${edge} ${selected.has(t.id) ? "bg-blue-50/60" : ""} ${isFocused ? "outline outline-2 -outline-offset-2 outline-blue-400" : ""}`}
+                        className={`group cursor-pointer hover:bg-gray-50 transition-colors ${edge} ${selected.has(t.id) ? "bg-pine-50" : ""} ${isFocused ? "outline outline-2 -outline-offset-2 outline-pine-400" : ""}`}
                       >
                         <td className="px-4 py-3 align-top">
                           <input
@@ -442,12 +414,12 @@ export default function TicketList() {
                         <td className="px-3 py-3 min-w-[280px]">
                           <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className={`w-2 h-2 rounded-full flex-shrink-0 ${t.isUnread ? "bg-blue-500" : ""}`}
+                              className={`w-2 h-2 rounded-full flex-shrink-0 ${t.isUnread ? "bg-pine-500" : ""}`}
                               title={t.isUnread ? "Unread — user has activity you haven't seen" : undefined}
                             />
                             <Link
                               to={`/tickets/${t.id}`}
-                              className={`truncate text-gray-900 group-hover:text-blue-700 ${t.isUnread ? "font-semibold" : "font-medium"}`}
+                              className={`truncate text-gray-900 group-hover:text-pine-700 ${t.isUnread ? "font-semibold" : "font-medium"}`}
                               title={t.title}
                             >
                               {t.title}
@@ -477,15 +449,10 @@ export default function TicketList() {
                           </div>
                         </td>
                         <td className="px-3 py-3">
-                          <span className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-medium capitalize ${priorityColors[t.priority]}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${priorityDot[t.priority]}`} />
-                            {t.priority}
-                          </span>
+                          <PriorityMark priority={t.priority} />
                         </td>
                         <td className="px-3 py-3">
-                          <span className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-medium capitalize ${statusColors[t.status]}`}>
-                            {t.status.replace("_", " ")}
-                          </span>
+                          <StatusMark status={t.status} />
                         </td>
                         <td className="px-3 py-3">
                           {t.assignee ? (
@@ -501,37 +468,14 @@ export default function TicketList() {
                           )}
                         </td>
                         <td className="px-3 py-3" title={t.slaDeadline ? `Deadline: ${fullDate(t.slaDeadline)}` : undefined}>
-                          {sla.kind === "overdue" ? (
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded bg-red-50 text-xs font-semibold text-red-700 ring-1 ring-red-200">
-                              <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
-                              Overdue {sla.by}
-                            </span>
-                          ) : sla.kind === "due" ? (
-                            <span className={`inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded text-xs font-medium ring-1 ${sla.urgent ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-gray-50 text-gray-600 ring-gray-200"}`}>
-                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                              {sla.left} left
-                            </span>
-                          ) : sla.kind === "met" ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                              </svg>
-                              Met
-                            </span>
-                          ) : sla.kind === "missed" ? (
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-red-600/80" title={t.resolvedAt ? `Resolved ${fullDate(t.resolvedAt)}` : undefined}>
-                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                              </svg>
-                              Missed by {sla.by}
-                            </span>
-                          ) : sla.kind === "done" ? (
-                            <span className="text-xs text-gray-400" title="Resolved before resolution times were recorded">Done</span>
-                          ) : (
-                            <span className="text-gray-300">—</span>
-                          )}
+                          <span className="whitespace-nowrap text-[13px]">
+                            {sla.kind === "overdue" ? <span className="font-medium text-brick-600">Overdue {sla.by}</span>
+                              : sla.kind === "due" ? <span className={sla.urgent ? "font-medium text-ochre-700" : "text-gray-600"}>{sla.left} left</span>
+                              : sla.kind === "met" ? <span className="text-gray-500">Met</span>
+                              : sla.kind === "missed" ? <span className="text-brick-600" title={t.resolvedAt ? `Resolved ${fullDate(t.resolvedAt)}` : undefined}>Missed by {sla.by}</span>
+                              : sla.kind === "done" ? <span className="text-gray-400" title="Resolved before resolution times were recorded">Done</span>
+                              : <span className="text-gray-300">—</span>}
+                          </span>
                         </td>
                         <td className="px-3 py-3 pr-5 text-right text-xs text-gray-500 whitespace-nowrap" title={fullDate(t.createdAt)}>
                           {timeAgo(t.createdAt)}
@@ -577,7 +521,7 @@ export default function TicketList() {
                   return (
                     <button key={p} onClick={() => { const sp = new URLSearchParams(searchParams); sp.set("page", String(p)); setSearchParams(sp); }}
                       className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
-                        p === page ? "bg-blue-600 text-white" : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
+                        p === page ? "bg-gray-900 text-white" : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
                       }`}>
                       {p}
                     </button>
@@ -666,7 +610,7 @@ export default function TicketList() {
 
           <button
             onClick={bulkDelete}
-            className="px-3 py-1.5 rounded-md text-xs font-medium text-red-200 hover:bg-red-500/20"
+            className="px-3 py-1.5 rounded-md text-xs font-medium text-brick-200 hover:bg-brick-500/20"
           >
             Delete
           </button>

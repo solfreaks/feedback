@@ -77,4 +77,5 @@ pm2 restart server
 - No test framework is configured
 - Tailwind v4 uses `@tailwindcss/vite` plugin (config lives in CSS, no tailwind.config)
 - File uploads via Multer (10MB limit), stored in `server/uploads/`
-- Dashboard uses Recharts for charts and a custom `useCountUp` hook for animated counters — all hooks must be called before the `if (loading) return` early return to avoid React rules-of-hooks violations
+- Design system: tokens (font, palette, radii, shadows) live in `admin/src/index.css`; shared pieces (`PageHeader`, `SummaryStrip`, `Panel`, `StatusMark`, `PriorityMark`, `Stars`) in `admin/src/components/ui.tsx`. Legacy Tailwind hue names are remapped there, so use `pine`, `dusk`, `ochre`, `brick` and `gray` in new code
+- Hooks in pages (e.g. `useCountUp` in AppDetail) must be called before any `if (loading) return` early return

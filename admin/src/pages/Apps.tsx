@@ -22,14 +22,6 @@ const platformIcon: Record<string, string> = {
   react_native: "R",
 };
 
-const platformColor: Record<string, string> = {
-  flutter: "from-sky-400 to-blue-600",
-  android: "from-green-400 to-emerald-600",
-  ios: "from-gray-400 to-gray-600",
-  web: "from-orange-400 to-red-500",
-  react_native: "from-cyan-400 to-blue-500",
-};
-
 const smtpPresets = [
   { label: "Custom", host: "", port: "", user: "" },
   { label: "Gmail", host: "smtp.gmail.com", port: "587", user: "" },
@@ -352,11 +344,10 @@ export default function Apps() {
     if (app.iconUrl) {
       return <img src={`/api${app.iconUrl}`} alt={app.name} className="rounded-xl object-cover" style={{ width: size, height: size }} />;
     }
-    const grad = platformColor[app.platform || ""] || "from-blue-500 to-violet-600";
     const letter = platformIcon[app.platform || ""] || app.name.charAt(0).toUpperCase();
     const textSize = size <= 32 ? "text-xs" : size <= 40 ? "text-sm" : "text-base";
     return (
-      <div className={`rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center text-white font-bold ${textSize}`}
+      <div className={`rounded-xl bg-pine-700 flex items-center justify-center text-white font-semibold ${textSize}`}
         style={{ width: size, height: size }}>
         {letter}
       </div>
@@ -366,32 +357,23 @@ export default function Apps() {
   // Setup progress badge with tooltip
   const SetupRing = ({ app }: { app: App }) => {
     const { checks, pct, done, total } = getSetupScore(app);
-    const color = pct === 100 ? "text-emerald-600" : pct >= 60 ? "text-amber-600" : "text-red-500";
-    const bg = pct === 100 ? "bg-emerald-50 ring-emerald-200" : pct >= 60 ? "bg-amber-50 ring-amber-200" : "bg-red-50 ring-red-200";
-    const barColor = pct === 100 ? "bg-emerald-500" : pct >= 60 ? "bg-amber-500" : "bg-red-500";
-    const tipBg = pct === 100 ? "bg-emerald-50 border-emerald-200" : pct >= 60 ? "bg-amber-50 border-amber-200" : "bg-red-50 border-red-200";
     return (
       <div className="group relative cursor-pointer">
-        <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ring-1 ${bg}`}>
-          {pct === 100
-            ? <svg className="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-            : <div className="w-8 h-1.5 rounded-full bg-gray-200 overflow-hidden">
-                <div className={`h-full rounded-full ${barColor} transition-all duration-500`} style={{ width: `${pct}%` }} />
-              </div>}
-          <span className={`text-[11px] font-semibold ${color}`}>{done}/{total}</span>
+        <div className={`px-1.5 py-1 text-[12.5px] ${pct === 100 ? "text-gray-500" : "text-ochre-700 font-medium"}`}>
+          {pct === 100 ? "Set up" : `Setup ${done}/${total}`}
         </div>
         {/* Tooltip */}
         <div className="absolute bottom-full right-0 mb-2 hidden group-hover:block z-10">
-          <div className={`rounded-xl border px-4 py-3 shadow-lg min-w-[200px] ${tipBg}`}>
+          <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-lg min-w-[200px]">
             <div className="flex items-center justify-between mb-2.5">
               <p className="text-xs font-semibold text-gray-800">Setup Progress</p>
-              <span className={`text-[11px] font-bold ${color}`}>{pct}%</span>
+              <span className="text-[12px] font-medium text-gray-500">{pct}%</span>
             </div>
             <div className="space-y-1.5">
               {checks.map((c) => (
                 <div key={c.key} className="flex items-center gap-2">
                   {c.done
-                    ? <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
+                    ? <div className="w-4 h-4 rounded-full bg-pine-500 flex items-center justify-center flex-shrink-0">
                         <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                       </div>
                     : <div className="w-4 h-4 rounded-full border-2 border-gray-300 flex-shrink-0" />}
@@ -406,7 +388,7 @@ export default function Apps() {
   };
 
   // Input class helper
-  const inputCls = "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400";
+  const inputCls = "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-400";
 
   // Render wizard step content
   const renderWizardStep = () => {
@@ -415,7 +397,7 @@ export default function Apps() {
         return (
           <div className="space-y-4">
             {cloneSource && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-xs text-blue-700">
+              <div className="bg-pine-50 border border-pine-200 rounded-lg px-3 py-2 text-xs text-pine-700">
                 Cloned from <strong>{cloneSource}</strong> — shared settings pre-filled. Update name and bundle ID.
               </div>
             )}
@@ -449,8 +431,8 @@ export default function Apps() {
       case 1: // Auth
         return (
           <div className="space-y-4">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-700">
-              <strong>Tip:</strong> Use the <strong>Web</strong> Client ID here, not the Android/iOS one. In your mobile app, pass this as the <code className="bg-blue-100 px-1 rounded">serverClientId</code>. The server verifies tokens against this ID.
+            <div className="bg-pine-50 border border-pine-200 rounded-lg p-3 text-xs text-pine-700">
+              <strong>Tip:</strong> Use the <strong>Web</strong> Client ID here, not the Android/iOS one. In your mobile app, pass this as the <code className="bg-pine-100 px-1 rounded">serverClientId</code>. The server verifies tokens against this ID.
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">Google Client ID <span className="font-normal text-gray-400">(Web type)</span></label>
@@ -460,17 +442,17 @@ export default function Apps() {
                   setGoogleIdError(validateGoogleClientId(e.target.value));
                 }}
                 placeholder="your-client-id.apps.googleusercontent.com"
-                className={`${inputCls} font-mono ${googleIdError ? "border-red-300 focus:ring-red-500/20 focus:border-red-400" : ""}`} />
-              {googleIdError && <p className="text-xs text-red-500 mt-1">{googleIdError}</p>}
+                className={`${inputCls} font-mono ${googleIdError ? "border-brick-300 focus:ring-brick-500/20 focus:border-brick-400" : ""}`} />
+              {googleIdError && <p className="text-xs text-brick-500 mt-1">{googleIdError}</p>}
               {newApp.googleClientId && !googleIdError && (
-                <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1">
+                <p className="text-xs text-pine-600 mt-1 flex items-center gap-1">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                   Valid format
                 </p>
               )}
             </div>
             <div className="text-xs text-gray-500 space-y-1">
-              <p>Don't have a Client ID? <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Create one in Google Cloud Console</a></p>
+              <p>Don't have a Client ID? <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" className="text-pine-600 underline">Create one in Google Cloud Console</a></p>
               <p>1. Go to Credentials &rarr; Create Credentials &rarr; OAuth client ID</p>
               <p>2. Select <strong>Web application</strong> type</p>
               <p>3. Copy the Client ID</p>
@@ -498,7 +480,7 @@ export default function Apps() {
             </div>
             <div className="border-t border-gray-100 pt-4">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">SMTP Settings</p>
+                <p className="text-xs font-semibold text-gray-400">SMTP Settings</p>
                 <select
                   onChange={(e) => applySmtpPreset(e.target.value, setNewApp)}
                   className="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white text-gray-600 focus:outline-none"
@@ -531,12 +513,12 @@ export default function Apps() {
               </div>
               {(newApp.smtpHost || newApp.smtpPort) && (
                 <button type="button" onClick={() => testSmtp(newApp)} disabled={smtpTesting}
-                  className="mt-3 text-xs text-blue-600 hover:text-blue-800 font-medium disabled:opacity-50">
+                  className="mt-3 text-xs text-pine-600 hover:text-pine-800 font-medium disabled:opacity-50">
                   {smtpTesting ? "Checking..." : "Validate SMTP settings"}
                 </button>
               )}
               {smtpTestResult && (
-                <p className={`text-xs mt-1 ${smtpTestResult.ok ? "text-emerald-600" : "text-red-500"}`}>{smtpTestResult.msg}</p>
+                <p className={`text-xs mt-1 ${smtpTestResult.ok ? "text-pine-600" : "text-brick-500"}`}>{smtpTestResult.msg}</p>
               )}
             </div>
           </div>
@@ -549,7 +531,7 @@ export default function Apps() {
               Optional — configure Firebase for push notifications. Upload the service account JSON or fill fields manually.
             </div>
             <div className="flex items-center gap-3">
-              <label className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 cursor-pointer transition-colors">
+              <label className="inline-flex items-center gap-2 px-4 py-2 bg-pine-600 text-white rounded-lg text-sm font-medium hover:bg-pine-700 cursor-pointer transition-colors">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
@@ -559,7 +541,7 @@ export default function Apps() {
               <span className="text-xs text-gray-400">or fill manually below</span>
             </div>
             {firebaseResult && (
-              <p className={`text-xs ${firebaseResult.ok ? "text-emerald-600" : "text-red-500"} flex items-center gap-1`}>
+              <p className={`text-xs ${firebaseResult.ok ? "text-pine-600" : "text-brick-500"} flex items-center gap-1`}>
                 {firebaseResult.ok
                   ? <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                   : <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>}
@@ -587,7 +569,7 @@ export default function Apps() {
             </div>
             {newApp.firebaseProjectId && newApp.firebaseClientEmail && newApp.firebasePrivateKey && (
               <button type="button" onClick={() => validateFirebase(newApp)} disabled={firebaseValidating}
-                className="text-xs text-blue-600 hover:text-blue-800 font-medium disabled:opacity-50">
+                className="text-xs text-pine-600 hover:text-pine-800 font-medium disabled:opacity-50">
                 {firebaseValidating ? "Validating..." : "Validate credentials"}
               </button>
             )}
@@ -609,11 +591,11 @@ export default function Apps() {
                   return (
                     <button key={admin.id} type="button"
                       onClick={() => setWizardAdminIds(selected ? wizardAdminIds.filter((id) => id !== admin.id) : [...wizardAdminIds, admin.id])}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all ${selected ? "bg-blue-50 border-blue-300 ring-1 ring-blue-200" : "bg-white border-gray-200 hover:border-gray-300"}`}>
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all ${selected ? "bg-pine-50 border-pine-300 ring-1 ring-pine-200" : "bg-white border-gray-200 hover:border-gray-300"}`}>
                       <Avatar name={admin.name} avatarUrl={admin.avatarUrl} size={32} />
                       <span className="text-sm font-medium text-gray-900 flex-1">{admin.name}</span>
                       {selected && (
-                        <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                        <svg className="w-5 h-5 text-pine-600" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                         </svg>
                       )}
@@ -630,8 +612,8 @@ export default function Apps() {
         return (
           <div className="space-y-5">
             <div className="text-center">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-3">
-                <svg className="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <div className="w-14 h-14 rounded-full bg-pine-100 flex items-center justify-center mx-auto mb-3">
+                <svg className="w-7 h-7 text-pine-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
               </div>
@@ -641,13 +623,13 @@ export default function Apps() {
 
             {/* API Key */}
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-              <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-2">API Key</label>
+              <label className="text-[12px] font-semibold text-gray-400 block mb-2">API Key</label>
               <div className="flex items-center gap-2">
                 <code className="bg-white border border-gray-200 px-3 py-2 rounded-lg text-sm flex-1 font-mono text-gray-700 select-all overflow-x-auto">
                   {createdApp.apiKey}
                 </code>
                 <button onClick={() => { navigator.clipboard.writeText(createdApp.apiKey); setCopiedSnippet(true); setTimeout(() => setCopiedSnippet(false), 2000); }}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all flex-shrink-0 ${copiedSnippet ? "bg-emerald-100 text-emerald-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all flex-shrink-0 ${copiedSnippet ? "bg-pine-100 text-pine-700" : "bg-pine-600 text-white hover:bg-pine-700"}`}>
                   {copiedSnippet ? "Copied!" : "Copy"}
                 </button>
               </div>
@@ -655,14 +637,14 @@ export default function Apps() {
 
             {/* Code Snippet */}
             <div>
-              <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-2">Quick Start</label>
+              <label className="text-[12px] font-semibold text-gray-400 block mb-2">Quick Start</label>
               <pre className="bg-gray-900 text-gray-100 rounded-xl p-4 text-xs overflow-x-auto whitespace-pre-wrap leading-relaxed">
                 {getCodeSnippet(createdApp.platform || "", createdApp.apiKey)}
               </pre>
             </div>
 
             {/* Setup checklist */}
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800">
+            <div className="bg-ochre-50 border border-ochre-200 rounded-xl p-4 text-xs text-ochre-800">
               <p className="font-semibold mb-2">Next steps:</p>
               <ul className="space-y-1">
                 <li className="flex items-center gap-2">
@@ -675,7 +657,7 @@ export default function Apps() {
                 </li>
                 <li className="flex items-center gap-2">
                   <span>○</span>
-                  <span>Add <code className="bg-amber-100 px-1 rounded">google-services.json</code> to your app</span>
+                  <span>Add <code className="bg-ochre-100 px-1 rounded">google-services.json</code> to your app</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span>○</span>
@@ -694,7 +676,7 @@ export default function Apps() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pine-600" />
       </div>
     );
   }
@@ -704,7 +686,7 @@ export default function Apps() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Apps</h1>
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-gray-900">Apps</h1>
           <p className="text-sm text-gray-500 mt-1">{apps.length} registered application{apps.length !== 1 ? "s" : ""}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -728,7 +710,7 @@ export default function Apps() {
             </div>
           )}
           <button onClick={() => openWizard()}
-            className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm">
+            className="inline-flex items-center gap-2 bg-pine-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-pine-700 transition-colors shadow-sm">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -740,75 +722,75 @@ export default function Apps() {
       {/* Setup Guide */}
       <div className="mb-6">
         <button onClick={() => setShowGuide(!showGuide)}
-          className="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors">
+          className="inline-flex items-center gap-2 text-sm text-pine-600 hover:text-pine-800 font-medium transition-colors">
           <svg className={`w-4 h-4 transition-transform ${showGuide ? "rotate-90" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
           </svg>
           How to configure app settings
         </button>
         {showGuide && (
-          <div className="mt-3 bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-gray-700 space-y-4">
+          <div className="mt-3 bg-pine-50 border border-pine-200 rounded-xl p-5 text-sm text-gray-700 space-y-4">
             <div>
               <h4 className="font-semibold text-gray-900 mb-1">Google Client ID (Web type)</h4>
               <ol className="list-decimal list-inside space-y-1 text-gray-600">
-                <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Google Cloud Console &rarr; Credentials</a></li>
+                <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" className="text-pine-600 underline">Google Cloud Console &rarr; Credentials</a></li>
                 <li>Select the project for your app (or create one)</li>
                 <li>Under <strong>OAuth 2.0 Client IDs</strong>, find the <strong>Web application</strong> type client</li>
                 <li>If you don't have one, click <strong>Create Credentials &rarr; OAuth client ID &rarr; Web application</strong></li>
-                <li>Copy the <strong>Client ID</strong> (ends with <code className="bg-blue-100 px-1 rounded">.apps.googleusercontent.com</code>)</li>
+                <li>Copy the <strong>Client ID</strong> (ends with <code className="bg-pine-100 px-1 rounded">.apps.googleusercontent.com</code>)</li>
               </ol>
-              <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
-                <strong>Important:</strong> Use the <strong>Web</strong> client ID here, not the Android/iOS one. In your mobile app, pass this as the <code className="bg-amber-100 px-1 rounded">serverClientId</code> (Flutter: <code className="bg-amber-100 px-1 rounded">GoogleSignIn(serverClientId: '...')</code>). The Android/iOS client IDs are only used by the mobile app locally — the server verifies tokens against the Web client ID.
+              <div className="mt-2 bg-ochre-50 border border-ochre-200 rounded-lg p-3 text-xs text-ochre-800">
+                <strong>Important:</strong> Use the <strong>Web</strong> client ID here, not the Android/iOS one. In your mobile app, pass this as the <code className="bg-ochre-100 px-1 rounded">serverClientId</code> (Flutter: <code className="bg-ochre-100 px-1 rounded">GoogleSignIn(serverClientId: '...')</code>). The Android/iOS client IDs are only used by the mobile app locally — the server verifies tokens against the Web client ID.
               </div>
               <p className="mt-1 text-gray-500">Each app published under a different Google account needs its own Web Client ID.</p>
             </div>
-            <div className="border-t border-blue-200 pt-4">
+            <div className="border-t border-pine-200 pt-4">
               <h4 className="font-semibold text-gray-900 mb-1">Bundle ID / Package Name</h4>
               <p className="text-gray-600">
-                <strong>Android:</strong> Find in <code className="bg-blue-100 px-1 rounded">android/app/build.gradle</code> &rarr; <code className="bg-blue-100 px-1 rounded">applicationId</code> (e.g. <code className="bg-blue-100 px-1 rounded">com.example.myapp</code>)<br />
+                <strong>Android:</strong> Find in <code className="bg-pine-100 px-1 rounded">android/app/build.gradle</code> &rarr; <code className="bg-pine-100 px-1 rounded">applicationId</code> (e.g. <code className="bg-pine-100 px-1 rounded">com.example.myapp</code>)<br />
                 <strong>iOS:</strong> Find in Xcode &rarr; Target &rarr; General &rarr; <strong>Bundle Identifier</strong><br />
-                <strong>Flutter:</strong> Same as Android <code className="bg-blue-100 px-1 rounded">applicationId</code>, or check <code className="bg-blue-100 px-1 rounded">pubspec.yaml</code>
+                <strong>Flutter:</strong> Same as Android <code className="bg-pine-100 px-1 rounded">applicationId</code>, or check <code className="bg-pine-100 px-1 rounded">pubspec.yaml</code>
               </p>
             </div>
-            <div className="border-t border-blue-200 pt-4">
+            <div className="border-t border-pine-200 pt-4">
               <h4 className="font-semibold text-gray-900 mb-1">API Key</h4>
               <p className="text-gray-600">
-                Auto-generated when you register an app. Use this key in your mobile app's <code className="bg-blue-100 px-1 rounded">x-api-key</code> header for all API requests.
+                Auto-generated when you register an app. Use this key in your mobile app's <code className="bg-pine-100 px-1 rounded">x-api-key</code> header for all API requests.
                 You can regenerate it anytime (the old key will stop working immediately).
               </p>
             </div>
-            <div className="border-t border-blue-200 pt-4">
+            <div className="border-t border-pine-200 pt-4">
               <h4 className="font-semibold text-gray-900 mb-1">Email Settings (optional)</h4>
               <p className="text-gray-600 mb-2">
-                Configure per-app sender email so notifications come from the right address (e.g. <code className="bg-blue-100 px-1 rounded">support@shopease.com</code> instead of a generic address).
+                Configure per-app sender email so notifications come from the right address (e.g. <code className="bg-pine-100 px-1 rounded">support@shopease.com</code> instead of a generic address).
               </p>
               <ul className="list-disc list-inside space-y-1 text-gray-600">
                 <li><strong>Sender Email / Name:</strong> The "From" address and display name for outgoing emails</li>
                 <li><strong>SMTP Settings:</strong> Only needed if this app uses a different mail server than the global default</li>
               </ul>
             </div>
-            <div className="border-t border-blue-200 pt-4">
+            <div className="border-t border-pine-200 pt-4">
               <h4 className="font-semibold text-gray-900 mb-1">SMTP Settings (optional)</h4>
               <p className="text-gray-600 mb-2">
                 If left empty, the global SMTP server is used. To use a separate mail server for this app:
               </p>
               <ul className="list-disc list-inside space-y-1 text-gray-600">
-                <li><strong>Gmail:</strong> Host: <code className="bg-blue-100 px-1 rounded">smtp.gmail.com</code>, Port: <code className="bg-blue-100 px-1 rounded">587</code>, use an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">App Password</a></li>
-                <li><strong>Outlook:</strong> Host: <code className="bg-blue-100 px-1 rounded">smtp-mail.outlook.com</code>, Port: <code className="bg-blue-100 px-1 rounded">587</code></li>
-                <li><strong>Custom domain:</strong> Host: <code className="bg-blue-100 px-1 rounded">mail.yourdomain.com</code>, Port: <code className="bg-blue-100 px-1 rounded">587</code> (TLS) or <code className="bg-blue-100 px-1 rounded">465</code> (SSL)</li>
+                <li><strong>Gmail:</strong> Host: <code className="bg-pine-100 px-1 rounded">smtp.gmail.com</code>, Port: <code className="bg-pine-100 px-1 rounded">587</code>, use an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="text-pine-600 underline">App Password</a></li>
+                <li><strong>Outlook:</strong> Host: <code className="bg-pine-100 px-1 rounded">smtp-mail.outlook.com</code>, Port: <code className="bg-pine-100 px-1 rounded">587</code></li>
+                <li><strong>Custom domain:</strong> Host: <code className="bg-pine-100 px-1 rounded">mail.yourdomain.com</code>, Port: <code className="bg-pine-100 px-1 rounded">587</code> (TLS) or <code className="bg-pine-100 px-1 rounded">465</code> (SSL)</li>
               </ul>
             </div>
-            <div className="border-t border-blue-200 pt-4">
+            <div className="border-t border-pine-200 pt-4">
               <h4 className="font-semibold text-gray-900 mb-1">Firebase / FCM (Push Notifications)</h4>
               <p className="text-gray-600 mb-2">To send push notifications to app users, configure Firebase for each app:</p>
               <ol className="list-decimal list-inside space-y-1 text-gray-600">
-                <li>Go to <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Firebase Console</a> and select your project</li>
+                <li>Go to <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" className="text-pine-600 underline">Firebase Console</a> and select your project</li>
                 <li>Go to <strong>Project Settings &rarr; Service accounts</strong></li>
                 <li>Click <strong>Generate new private key</strong> to download the JSON file</li>
-                <li>From the JSON file, copy: <code className="bg-blue-100 px-1 rounded">project_id</code>, <code className="bg-blue-100 px-1 rounded">client_email</code>, and <code className="bg-blue-100 px-1 rounded">private_key</code></li>
+                <li>From the JSON file, copy: <code className="bg-pine-100 px-1 rounded">project_id</code>, <code className="bg-pine-100 px-1 rounded">client_email</code>, and <code className="bg-pine-100 px-1 rounded">private_key</code></li>
                 <li>Paste them into the Firebase fields when editing the app</li>
               </ol>
-              <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
+              <div className="mt-2 bg-ochre-50 border border-ochre-200 rounded-lg p-3 text-xs text-ochre-800">
                 <strong>Important:</strong> Keep the private key secret. Each app on a different Firebase project needs its own service account credentials.
               </div>
             </div>
@@ -862,7 +844,7 @@ export default function Apps() {
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/apps/${app.id}`}
-                      className="font-semibold text-gray-900 hover:text-blue-600 truncate"
+                      className="font-semibold text-gray-900 hover:text-pine-600 truncate"
                     >
                       {app.name}
                     </Link>
@@ -877,7 +859,7 @@ export default function Apps() {
                   <Link
                     to={`/apps/${app.id}`}
                     title="Open details"
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                    className="p-1.5 rounded-lg text-gray-400 hover:text-pine-600 hover:bg-pine-50 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13 5l7 7-7 7M5 12h15" />
@@ -886,30 +868,17 @@ export default function Apps() {
                 </div>
               </div>
 
-              {/* Meta pills */}
-              <div className="flex flex-wrap gap-1.5 mb-4">
-                {app.platform && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 ring-1 ring-blue-200">
-                    {platformOptions.find((p) => p.value === app.platform)?.label || app.platform}
-                  </span>
-                )}
-                {app.bundleId && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-600 font-mono">
-                    {app.bundleId}
-                  </span>
-                )}
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-violet-50 text-violet-700">
-                  {app._count?.tickets || 0} tickets
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700">
-                  {app._count?.feedbacks || 0} feedbacks
-                </span>
-              </div>
+              <p className="flex flex-wrap gap-x-3 gap-y-1 mb-4 text-[12.5px] text-gray-500">
+                {app.platform && <span>{platformOptions.find((p) => p.value === app.platform)?.label || app.platform}</span>}
+                <Link to={`/tickets?appId=${app.id}`} className="hover:text-gray-900"><span className="font-medium text-gray-900 tabular-nums">{app._count?.tickets || 0}</span> tickets</Link>
+                <Link to={`/feedbacks?appId=${app.id}`} className="hover:text-gray-900"><span className="font-medium text-gray-900 tabular-nums">{app._count?.feedbacks || 0}</span> feedback</Link>
+                {app.bundleId && <span className="truncate">{app.bundleId}</span>}
+              </p>
 
               {/* Assigned Admins */}
               {app.admins && app.admins.length > 0 && (
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Assignees</span>
+                  <span className="text-[12px] font-semibold text-gray-400">Assignees</span>
                   <div className="flex items-center">
                     {app.admins.slice(0, 5).map((admin, i) => (
                       <div key={admin.id} className="ring-2 ring-white rounded-full" style={{ marginLeft: i === 0 ? 0 : -6 }}>
@@ -917,7 +886,7 @@ export default function Apps() {
                       </div>
                     ))}
                     {app.admins.length > 5 && (
-                      <div className="w-[22px] h-[22px] rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-bold text-gray-600 ring-2 ring-white" style={{ marginLeft: -6 }}>
+                      <div className="w-[22px] h-[22px] rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-semibold text-gray-600 ring-2 ring-white" style={{ marginLeft: -6 }}>
                         +{app.admins.length - 5}
                       </div>
                     )}
@@ -927,14 +896,14 @@ export default function Apps() {
 
               {/* API Key */}
               <div>
-                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">API Key</label>
+                <label className="text-[12px] font-semibold text-gray-400 block mb-1.5">API Key</label>
                 <div className="flex items-center gap-1.5">
                   <code className="bg-gray-50 border border-gray-200 px-2.5 py-1.5 rounded-lg text-[11px] flex-1 overflow-x-auto font-mono text-gray-600 select-all">
                     {app.apiKey}
                   </code>
                   <button onClick={() => copyKey(app.id, app.apiKey)}
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all flex-shrink-0 ${
-                      copiedId === app.id ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                      copiedId === app.id ? "bg-pine-100 text-pine-700" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                     }`}>
                     {copiedId === app.id ? "Copied!" : "Copy"}
                   </button>
@@ -943,13 +912,13 @@ export default function Apps() {
             </div>
 
             {/* Footer actions */}
-            <div className="flex items-center justify-between px-5 py-3 border-t border-gray-100 bg-gray-50/50 rounded-b-xl">
+            <div className="flex items-center justify-between px-5 py-3 border-t border-gray-100">
               <span className="text-[11px] text-gray-400">
                 Created {new Date(app.createdAt).toLocaleDateString()}
               </span>
               <div className="flex items-center gap-1">
                 <button onClick={() => toggleActive(app)} title={app.isActive ? "Deactivate" : "Activate"}
-                  className={`p-1.5 rounded-lg text-xs transition-colors ${app.isActive ? "text-emerald-600 hover:bg-emerald-50" : "text-gray-400 hover:bg-gray-100"}`}>
+                  className={`p-1.5 rounded-lg text-xs transition-colors ${app.isActive ? "text-pine-600 hover:bg-pine-50" : "text-gray-400 hover:bg-gray-100"}`}>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                     {app.isActive ? (
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -960,24 +929,24 @@ export default function Apps() {
                 </button>
                 <Link
                   to={`/apps/${app.id}`}
-                  className="px-3 py-1 rounded-lg text-[11px] font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
+                  className="px-3 py-1 rounded-lg text-[11px] font-medium text-pine-700 bg-pine-50 hover:bg-pine-100 transition-colors"
                 >
                   View details →
                 </Link>
                 <button onClick={() => openWizard(app.id)} title="Clone app"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors">
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-pine-600 hover:bg-pine-50 transition-colors">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.5a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
                   </svg>
                 </button>
                 <button onClick={() => setRegenConfirm(app.id)} title="Regenerate API key"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-ochre-600 hover:bg-ochre-50 transition-colors">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
                   </svg>
                 </button>
                 <button onClick={() => setDeleteApp(app)} title="Delete app"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-brick-600 hover:bg-brick-50 transition-colors">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                   </svg>
@@ -994,7 +963,7 @@ export default function Apps() {
         ).length === 0 && (
           <div className="col-span-full bg-white rounded-xl border border-gray-200 p-8 text-center">
             <p className="text-sm text-gray-500">No apps match <span className="font-medium text-gray-700">"{searchQuery}"</span>.</p>
-            <button onClick={() => setSearchQuery("")} className="mt-2 text-xs text-blue-600 hover:text-blue-700 font-medium">Clear search</button>
+            <button onClick={() => setSearchQuery("")} className="mt-2 text-xs text-pine-600 hover:text-pine-700 font-medium">Clear search</button>
           </div>
         )}
 
@@ -1007,7 +976,7 @@ export default function Apps() {
             <p className="text-sm text-gray-400 mt-1 mb-4">Register your first app to get started</p>
             <button
               onClick={() => setWizardOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-pine-600 text-white text-sm font-medium hover:bg-pine-700"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -1046,11 +1015,11 @@ export default function Apps() {
                         type="button"
                         onClick={() => { if (i < wizardStep) setWizardStep(i); }}
                         className={`flex items-center gap-1.5 text-xs font-medium transition-colors ${
-                          i === wizardStep ? "text-blue-600" : i < wizardStep ? "text-emerald-600 cursor-pointer hover:text-emerald-700" : "text-gray-400"
+                          i === wizardStep ? "text-pine-600" : i < wizardStep ? "text-pine-600 cursor-pointer hover:text-pine-700" : "text-gray-400"
                         }`}>
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all ${
-                          i === wizardStep ? "border-blue-600 bg-blue-600 text-white"
-                          : i < wizardStep ? "border-emerald-500 bg-emerald-500 text-white"
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold border-2 transition-all ${
+                          i === wizardStep ? "border-pine-600 bg-pine-600 text-white"
+                          : i < wizardStep ? "border-pine-500 bg-pine-500 text-white"
                           : "border-gray-300 text-gray-400"
                         }`}>
                           {i < wizardStep ? (
@@ -1062,7 +1031,7 @@ export default function Apps() {
                         <span className="hidden sm:inline">{step.label}</span>
                       </button>
                       {i < WIZARD_STEPS.length - 1 && (
-                        <div className={`flex-1 h-0.5 mx-2 rounded ${i < wizardStep ? "bg-emerald-400" : "bg-gray-200"}`} />
+                        <div className={`flex-1 h-0.5 mx-2 rounded ${i < wizardStep ? "bg-pine-400" : "bg-gray-200"}`} />
                       )}
                     </div>
                   ))}
@@ -1080,7 +1049,7 @@ export default function Apps() {
               {wizardStep === 5 ? (
                 <div className="flex justify-end w-full">
                   <button onClick={closeWizard}
-                    className="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                    className="bg-pine-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-pine-700 transition-colors">
                     Done
                   </button>
                 </div>
@@ -1105,12 +1074,12 @@ export default function Apps() {
                       <button type="button"
                         onClick={() => setWizardStep(wizardStep + 1)}
                         disabled={wizardStep === 0 && !newApp.name.trim()}
-                        className="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-40 transition-colors">
+                        className="bg-pine-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-pine-700 disabled:opacity-40 transition-colors">
                         Next
                       </button>
                     ) : (
                       <button type="button" onClick={createApp} disabled={creating || !newApp.name.trim()}
-                        className="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-40 transition-colors">
+                        className="bg-pine-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-pine-700 disabled:opacity-40 transition-colors">
                         {creating ? "Creating..." : "Register App"}
                       </button>
                     )}
@@ -1180,7 +1149,7 @@ export default function Apps() {
               </div>
               <div className="border-t border-gray-100 pt-4 mt-2">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">SMTP Settings (optional)</p>
+                  <p className="text-xs font-semibold text-gray-400">SMTP Settings (optional)</p>
                   <select
                     onChange={(e) => applySmtpPreset(e.target.value, setEditForm)}
                     className="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white text-gray-600 focus:outline-none"
@@ -1214,8 +1183,8 @@ export default function Apps() {
               </div>
               <div className="border-t border-gray-100 pt-4 mt-2">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Firebase / FCM (optional)</p>
-                  <label className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 font-medium cursor-pointer">
+                  <p className="text-xs font-semibold text-gray-400">Firebase / FCM (optional)</p>
+                  <label className="inline-flex items-center gap-1.5 text-xs text-pine-600 hover:text-pine-800 font-medium cursor-pointer">
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                     </svg>
@@ -1254,7 +1223,7 @@ export default function Apps() {
                       {testPushSending ? "Sending…" : "Send test push to my device"}
                     </button>
                     {testPushResult && (
-                      <span className={`text-xs ${testPushResult.ok ? "text-emerald-600" : "text-red-600"}`}>
+                      <span className={`text-xs ${testPushResult.ok ? "text-pine-600" : "text-brick-600"}`}>
                         {testPushResult.msg}
                       </span>
                     )}
@@ -1262,7 +1231,7 @@ export default function Apps() {
                 </div>
               </div>
               <div className="border-t border-gray-100 pt-4 mt-2">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Assigned Admins <span className="font-normal normal-case text-gray-400">— responsible for tickets from this app</span></p>
+                <p className="text-xs font-semibold text-gray-400 mb-3">Assigned Admins <span className="font-normal normal-case text-gray-400">— responsible for tickets from this app</span></p>
                 {allAdmins.length === 0 ? (
                   <p className="text-xs text-gray-400 italic">Loading admins...</p>
                 ) : (
@@ -1272,7 +1241,7 @@ export default function Apps() {
                       return (
                         <button key={admin.id} type="button"
                           onClick={() => setSelectedAdminIds(selected ? selectedAdminIds.filter((id) => id !== admin.id) : [...selectedAdminIds, admin.id])}
-                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${selected ? "bg-blue-600 text-white border-blue-600" : "bg-white text-gray-700 border-gray-300 hover:border-blue-400"}`}>
+                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${selected ? "bg-pine-600 text-white border-pine-600" : "bg-white text-gray-700 border-gray-300 hover:border-pine-400"}`}>
                           <Avatar name={admin.name} avatarUrl={admin.avatarUrl} size={18} />
                           {admin.name}
                           {selected && (
@@ -1290,7 +1259,7 @@ export default function Apps() {
                 <button type="button" onClick={() => setEditApp(null)}
                   className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">Cancel</button>
                 <button type="submit" disabled={saving || !editForm.name.trim()}
-                  className="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-40 transition-colors">
+                  className="bg-pine-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-pine-700 disabled:opacity-40 transition-colors">
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
@@ -1304,8 +1273,8 @@ export default function Apps() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" onClick={() => setRegenConfirm(null)}>
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+              <div className="w-10 h-10 rounded-full bg-ochre-100 flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-ochre-600" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                 </svg>
               </div>
@@ -1318,7 +1287,7 @@ export default function Apps() {
               <button onClick={() => setRegenConfirm(null)}
                 className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">Cancel</button>
               <button onClick={() => regenerateKey(regenConfirm)} disabled={regenerating}
-                className="bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors">
+                className="bg-ochre-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ochre-700 disabled:opacity-50 transition-colors">
                 {regenerating ? "Regenerating..." : "Regenerate Key"}
               </button>
             </div>
@@ -1331,8 +1300,8 @@ export default function Apps() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" onClick={() => setDeleteApp(null)}>
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-                <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+              <div className="w-10 h-10 rounded-full bg-brick-100 flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-brick-600" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                 </svg>
               </div>
@@ -1345,7 +1314,7 @@ export default function Apps() {
               <button onClick={() => setDeleteApp(null)}
                 className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">Cancel</button>
               <button onClick={confirmDelete} disabled={deleting}
-                className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-50 transition-colors">
+                className="bg-brick-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brick-700 disabled:opacity-50 transition-colors">
                 {deleting ? "Deleting..." : "Delete App"}
               </button>
             </div>

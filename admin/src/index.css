@@ -1,4 +1,64 @@
 @import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans";
+
+/*
+ * SupportDesk design tokens.
+ * One accent (pine) for actions and "good" states; ochre for warnings; brick
+ * for overdue / critical. Everything else is a cool neutral. The legacy
+ * Tailwind hue names used across the pages are remapped onto these so the
+ * whole panel shares one palette.
+ */
+@theme {
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutrals */
+  --color-gray-50: #f6f7f6;  --color-gray-100: #eef0ef; --color-gray-200: #e2e5e3;
+  --color-gray-300: #c9cecb; --color-gray-400: #969d99; --color-gray-500: #6a716d;
+  --color-gray-600: #4f5652; --color-gray-700: #3a403c; --color-gray-800: #252a27;
+  --color-gray-900: #181c1a; --color-gray-950: #0f1211;
+  --color-slate-50: var(--color-gray-50);   --color-slate-100: var(--color-gray-100);
+  --color-slate-200: var(--color-gray-200); --color-slate-300: var(--color-gray-300);
+  --color-slate-400: var(--color-gray-400); --color-slate-500: var(--color-gray-500);
+  --color-slate-600: var(--color-gray-600); --color-slate-700: var(--color-gray-700);
+  --color-slate-800: var(--color-gray-800); --color-slate-900: var(--color-gray-900);
+
+  /* Pine: the single accent. Replaces blue, emerald, green, teal, sky, cyan, indigo. */
+  --color-pine-50: #eef6f2;  --color-pine-100: #d9ece2; --color-pine-200: #b3d8c5;
+  --color-pine-300: #82bca1; --color-pine-400: #4f9b7b; --color-pine-500: #2b7d5e;
+  --color-pine-600: #1f6a4e; --color-pine-700: #195640; --color-pine-800: #154535;
+  --color-pine-900: #11382c; --color-pine-950: #0a231b;
+
+  /* Dusk: a quiet secondary hue for "in progress" and categories. Replaces violet, purple, pink, fuchsia. */
+  --color-dusk-50: #f2f3f8;  --color-dusk-100: #e3e6f0; --color-dusk-200: #c8cde0;
+  --color-dusk-300: #a3abc8; --color-dusk-400: #7c86ab; --color-dusk-500: #5f6a91;
+  --color-dusk-600: #4c5679; --color-dusk-700: #3f4763; --color-dusk-800: #333a50;
+  --color-dusk-900: #282d3e;
+
+  /* Ochre: warnings, stale, medium/high priority. Replaces amber, yellow, orange. */
+  --color-ochre-50: #fbf6ea;  --color-ochre-100: #f5e9c8; --color-ochre-200: #ebd397;
+  --color-ochre-300: #ddb65f; --color-ochre-400: #cc9a35; --color-ochre-500: #b07f1e;
+  --color-ochre-600: #8e6516; --color-ochre-700: #6e4e13; --color-ochre-800: #533b11;
+  --color-ochre-900: #3f2e0f;
+
+  /* Brick: overdue, critical, destructive. Replaces red, rose. */
+  --color-brick-50: #fbf1ef;  --color-brick-100: #f5dcd7; --color-brick-200: #eab8ae;
+  --color-brick-300: #db8c7d; --color-brick-400: #c96350; --color-brick-500: #b44532;
+  --color-brick-600: #973626; --color-brick-700: #792b1f; --color-brick-800: #5c221a;
+  --color-brick-900: #451b15;
+
+  /* Corners: smaller, and stepped by role (controls < panels < dialogs). */
+  --radius-sm: 0.1875rem; --radius-md: 0.3125rem; --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;    --radius-2xl: 0.625rem; --radius-3xl: 0.75rem;
+
+  /* Shadows only for things that float (menus, dialogs, toasts). */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: 0 2px 6px rgb(15 18 17 / 0.06);
+  --shadow-lg: 0 8px 24px -6px rgb(15 18 17 / 0.14), 0 0 0 1px rgb(15 18 17 / 0.05);
+  --shadow-xl: 0 12px 32px -8px rgb(15 18 17 / 0.18), 0 0 0 1px rgb(15 18 17 / 0.05);
+  --shadow-2xl: 0 20px 48px -12px rgb(15 18 17 / 0.24), 0 0 0 1px rgb(15 18 17 / 0.05);
+}
 
 @theme {
   --animate-fade-in-up: fade-in-up 0.45s ease-out both;
@@ -51,8 +111,21 @@
 
 /* Skeleton helper class: gray placeholder with shimmer sweep. */
 .sdk-skeleton {
-  background: linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 50%, #f3f4f6 100%);
+  background: linear-gradient(90deg, var(--color-gray-100) 0%, var(--color-gray-200) 50%, var(--color-gray-100) 100%);
   background-size: 800px 100%;
   animation: var(--animate-shimmer);
   border-radius: 0.5rem;
+}
+
+html { color: var(--color-gray-900); background: var(--color-gray-50); }
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;
+}
+:focus-visible { outline: 2px solid var(--color-pine-500); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

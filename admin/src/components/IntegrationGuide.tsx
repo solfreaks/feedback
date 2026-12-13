@@ -177,7 +177,7 @@ export default function IntegrationGuide({ apiKey, appId, defaultPlatform, baseU
             onClick={() => setPlatform(p.value)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
               platform === p.value
-                ? "bg-blue-600 text-white"
+                ? "bg-pine-600 text-white"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
@@ -196,7 +196,7 @@ export default function IntegrationGuide({ apiKey, appId, defaultPlatform, baseU
           onClick={copy}
           className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
             copied
-              ? "bg-emerald-500 text-white"
+              ? "bg-pine-500 text-white"
               : "bg-gray-700 text-gray-200 hover:bg-gray-600"
           }`}
         >

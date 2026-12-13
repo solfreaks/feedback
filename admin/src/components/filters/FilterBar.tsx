@@ -43,7 +43,7 @@ export function FilterBar({
   }, [moreOpen]);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-3 mb-5">
+    <div className="mb-4">
       <div className="flex items-center gap-3 flex-wrap">
         {/* Primary pills */}
         {primary && (
@@ -62,9 +62,9 @@ export function FilterBar({
               <button
                 type="button"
                 onClick={() => setMoreOpen((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-[13px] font-medium border transition-colors ${
                   moreOpen || (activeCount ?? 0) > 0
-                    ? "bg-blue-50 text-blue-700 border-blue-200"
+                    ? "bg-pine-50 text-pine-700 border-pine-200"
                     : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
                 }`}
               >
@@ -73,7 +73,7 @@ export function FilterBar({
                 </svg>
                 More filters
                 {(activeCount ?? 0) > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-semibold rounded-full bg-blue-600 text-white">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-semibold rounded-full bg-pine-600 text-white">
                     {activeCount}
                   </span>
                 )}
@@ -90,7 +90,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={onClear}
-              className="text-xs text-gray-500 hover:text-red-600 font-medium transition-colors"
+              className="text-xs text-gray-500 hover:text-brick-600 font-medium transition-colors"
             >
               Clear
             </button>
@@ -121,22 +121,24 @@ export function FilterPill({
   count?: number;
   size?: "sm" | "md";
 }) {
-  const pad = size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs";
+  const pad = size === "sm" ? "px-2 h-6 text-[12px]" : "px-2.5 h-7 text-[13px]";
+  const text = typeof label === "string" ? label.charAt(0).toUpperCase() + label.slice(1) : label;
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 ${pad} rounded-full font-medium border transition-all active:scale-95 ${
+      className={`inline-flex items-center gap-1.5 ${pad} rounded-lg font-medium border transition-colors ${
         active
-          ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-          : "bg-white text-gray-700 border-gray-200 hover:border-blue-400 hover:bg-blue-50"
+          ? "bg-gray-900 text-white border-gray-900"
+          : "bg-white text-gray-700 border-gray-200 hover:border-gray-300 hover:bg-gray-50"
       }`}
+      aria-pressed={active}
     >
       {icon ?? (dot && <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-white/70" : dot}`} />)}
-      {label}
+      {text}
       {count !== undefined && count > 0 && (
         <span className={`tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
-          active ? "bg-white/25" : "bg-gray-100 text-gray-500"
+          active ? "bg-white/20" : "bg-gray-100 text-gray-500"
         }`}>
           {count}
         </span>
@@ -149,7 +151,7 @@ export function FilterPill({
 export function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mb-3 last:mb-0">
-      <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">
+      <div className="text-[12.5px] font-medium text-gray-500 mb-1.5">
         {label}
       </div>
       <div className="flex flex-wrap gap-1.5">{children}</div>
@@ -180,7 +182,7 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && onEnter) onEnter(); }}
         placeholder={placeholder ?? "Search…"}
-        className="w-full bg-gray-50 border border-gray-200 rounded-lg pl-9 pr-3 py-1.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-300 transition-all"
+        className="w-full h-8 bg-white border border-gray-200 rounded-lg pl-9 pr-3 text-[13px] text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pine-400"
       />
       {value && (
         <button

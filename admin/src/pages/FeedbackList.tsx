@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import api from "../api";
 import Avatar from "../components/Avatar";
+import { PageHeader, SummaryStrip, StatusMark, Stars } from "../components/ui";
 import type { App } from "../types";
 import { timeAgo, fullDate } from "../utils/time";
 import { FilterBar, FilterPill, FilterGroup, SearchInput } from "../components/filters/FilterBar";
@@ -33,19 +34,12 @@ const categoryLabels: Record<string, string> = {
   complaint: "Complaint",
   general: "General",
 };
-const categoryColors: Record<string, string> = {
-  bug_report: "bg-red-100 text-red-700",
-  feature_request: "bg-blue-100 text-blue-700",
-  suggestion: "bg-teal-100 text-teal-700",
-  complaint: "bg-orange-100 text-orange-700",
-  general: "bg-gray-100 text-gray-700",
-};
 const categoryDot: Record<string, string> = {
-  bug_report: "bg-red-500",
-  feature_request: "bg-blue-500",
-  suggestion: "bg-teal-500",
-  complaint: "bg-orange-500",
-  general: "bg-gray-400",
+  bug_report: "bg-brick-500",
+  feature_request: "bg-gray-500",
+  suggestion: "bg-gray-500",
+  complaint: "bg-ochre-500",
+  general: "bg-gray-300",
 };
 
 const statusLabels: Record<string, string> = {
@@ -54,31 +48,13 @@ const statusLabels: Record<string, string> = {
   in_progress: "In Progress",
   resolved: "Resolved",
 };
-const statusColors: Record<string, string> = {
-  new: "bg-yellow-100 text-yellow-800",
-  acknowledged: "bg-blue-100 text-blue-700",
-  in_progress: "bg-purple-100 text-purple-700",
-  resolved: "bg-emerald-100 text-emerald-700",
-};
 const statusDot: Record<string, string> = {
-  new: "bg-yellow-500",
-  acknowledged: "bg-blue-500",
-  in_progress: "bg-purple-500",
-  resolved: "bg-emerald-500",
+  new: "bg-ochre-500",
+  acknowledged: "bg-gray-400",
+  in_progress: "bg-dusk-500",
+  resolved: "bg-pine-600",
 };
 
-function Stars({ rating, size = "w-4 h-4" }: { rating: number; size?: string }) {
-  return (
-    <div className="flex gap-0.5">
-      {[1, 2, 3, 4, 5].map((s) => (
-        <svg key={s} className={`${size} ${s <= rating ? "text-yellow-400" : "text-gray-200"}`}
-          fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
-      ))}
-    </div>
-  );
-}
 
 export default function FeedbackList() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -262,70 +238,34 @@ export default function FeedbackList() {
     + (unread ? 1 : 0);
 
   return (
-    <div>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Feedbacks</h1>
-          <p className="text-sm text-gray-500 mt-1">{total} feedbacks from users across all apps</p>
-        </div>
-        <button
-          onClick={exportCsv}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-colors"
-          title="Export current results as CSV"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Export CSV
-        </button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Feedback"
+        description={`${total} responses from users across all apps`}
+        actions={
+          <button onClick={exportCsv} title="Export current results as CSV"
+            className="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-gray-200 bg-white text-[13px] font-medium text-gray-700 hover:bg-gray-50">
+            <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
+        }
+      />
 
-      {/* Stats Row */}
-      {stats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Feedbacks</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{stats.totalFeedbacks}</p>
-          </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Average Rating</p>
-            <div className="flex items-center gap-2 mt-1">
-              <p className="text-2xl font-bold text-yellow-500">{stats.averageRating}</p>
-              <Stars rating={Math.round(stats.averageRating)} />
-            </div>
-          </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Rating Distribution</p>
-            <div className="flex items-end gap-1.5 mt-2 h-8">
-              {[1, 2, 3, 4, 5].map((r) => {
-                const count = stats.byRating.find((br) => br.rating === r)?.count || 0;
-                const max = Math.max(...stats.byRating.map((br) => br.count), 1);
-                return (
-                  <div key={r} className="flex-1 flex flex-col items-center gap-0.5">
-                    <div className={`w-full rounded-sm ${r <= 2 ? "bg-red-400" : r === 3 ? "bg-amber-400" : "bg-emerald-400"}`}
-                      style={{ height: `${(count / max) * 100}%`, minHeight: count > 0 ? "4px" : "0" }} />
-                    <span className="text-[10px] text-gray-400">{r}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Top Category</p>
-            {stats.byCategory.length > 0 ? (
-              <div className="mt-1">
-                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
-                  categoryColors[stats.byCategory.sort((a, b) => b.count - a.count)[0].category] || ""
-                }`}>
-                  {categoryLabels[stats.byCategory[0].category] || stats.byCategory[0].category}
-                </span>
-                <p className="text-xs text-gray-400 mt-1">{stats.byCategory[0].count} feedbacks</p>
-              </div>
-            ) : <p className="text-sm text-gray-400 mt-1">No data</p>}
-          </div>
-        </div>
-      )}
+      {stats && (() => {
+        const low = stats.byRating.filter((r) => r.rating <= 2).reduce((n, r) => n + r.count, 0);
+        const top = [...stats.byCategory].sort((a, b) => b.count - a.count)[0];
+        return (
+          <SummaryStrip items={[
+            { label: "Responses", value: stats.totalFeedbacks },
+            { label: "Average rating", value: Number(stats.averageRating).toFixed(1), hint: <Stars rating={Math.round(stats.averageRating)} /> },
+            { label: "Rated 1–2 stars", value: low, tone: low > 0 ? "alert" : "muted", hint: "Worth a reply" },
+            { label: "Most common", value: top ? top.count : 0, hint: top ? categoryLabels[top.category] ?? top.category : "No data",
+              to: top ? `/feedbacks?category=${top.category}` : undefined },
+          ]} />
+        );
+      })()}
 
       {/* Filter bar. Primary axis is status; category/rating/app live behind
           the "More filters" popover so the bar stays one row at normal widths. */}
@@ -346,7 +286,7 @@ export default function FeedbackList() {
               label="Unread"
               active={unread}
               onClick={() => toggleBoolFilter("unread")}
-              dot="bg-blue-500"
+              dot="bg-pine-500"
             />
           </>
         }
@@ -378,7 +318,7 @@ export default function FeedbackList() {
                   label={`${"★".repeat(r)} ${r}`}
                   active={rating === String(r)}
                   onClick={() => toggleFilter("rating", String(r))}
-                  dot={r >= 4 ? "bg-emerald-500" : r === 3 ? "bg-amber-500" : "bg-red-500"}
+                  dot={r >= 4 ? "bg-pine-500" : r === 3 ? "bg-ochre-500" : "bg-brick-500"}
                 />
               ))}
             </FilterGroup>
@@ -402,7 +342,7 @@ export default function FeedbackList() {
 
       {loading ? (
         <div className="flex items-center justify-center h-40">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pine-600" />
         </div>
       ) : (
         <>
@@ -428,9 +368,9 @@ export default function FeedbackList() {
               <li
                 key={fb.id}
                 className={`relative flex items-start gap-3 pl-4 transition-colors hover:bg-gray-50 ${
-                  selected.has(fb.id) ? "bg-blue-50/60" : ""
-                } ${idx === focusedIdx ? "outline outline-2 -outline-offset-2 outline-blue-400" : ""} ${
-                  lowRating ? "shadow-[inset_3px_0_0_0_var(--color-red-400)]" : ""
+                  selected.has(fb.id) ? "bg-pine-50" : ""
+                } ${idx === focusedIdx ? "outline outline-2 -outline-offset-2 outline-pine-400" : ""} ${
+                  lowRating ? "shadow-[inset_3px_0_0_0_var(--color-brick-400)]" : ""
                 }`}
               >
               <input
@@ -442,7 +382,7 @@ export default function FeedbackList() {
               />
               <Link to={`/feedbacks/${fb.id}`} className="flex-1 min-w-0 flex items-start gap-3 py-3 pr-5">
                 <span
-                  className={`w-2 h-2 mt-3 rounded-full flex-shrink-0 ${fb.isUnread ? "bg-blue-500" : ""}`}
+                  className={`w-2 h-2 mt-3 rounded-full flex-shrink-0 ${fb.isUnread ? "bg-pine-500" : ""}`}
                   title={fb.isUnread ? "Unread — user has activity you haven't seen" : undefined}
                 />
                 <Avatar name={fb.user.name} avatarUrl={fb.user.avatarUrl} size={28} />
@@ -465,23 +405,17 @@ export default function FeedbackList() {
                   </div>
                   {/* Small screens: status, rating and age move under the text */}
                   <div className="flex sm:hidden items-center gap-2 mt-1.5">
-                    <span className={`whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[fb.status] || "bg-gray-100 text-gray-600"}`}>
-                      {statusLabels[fb.status] || fb.status}
-                    </span>
-                    <Stars rating={fb.rating} size="w-3 h-3" />
+                    <StatusMark status={fb.status} kind="feedback" />
+                    <Stars rating={fb.rating} />
                     <span className="ml-auto text-xs text-gray-400 whitespace-nowrap">{timeAgo(fb.createdAt)}</span>
                   </div>
                 </div>
-                <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
-                  <span className={`hidden md:inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-medium ${categoryColors[fb.category] || "bg-gray-100 text-gray-600"}`}>
+                <div className="hidden sm:flex items-center gap-3 flex-shrink-0 [&>*:nth-child(2)]:w-28">
+                  <span className="hidden md:inline w-28 truncate text-[12.5px] text-gray-500">
                     {categoryLabels[fb.category] || fb.category}
                   </span>
-                  <span className={`whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[fb.status] || "bg-gray-100 text-gray-600"}`}>
-                    {statusLabels[fb.status] || fb.status}
-                  </span>
-                  <span className="ml-1" aria-label={`${fb.rating} out of 5 stars`}>
-                    <Stars rating={fb.rating} size="w-3.5 h-3.5" />
-                  </span>
+                  <StatusMark status={fb.status} kind="feedback" />
+                  <Stars rating={fb.rating} className="ml-1" />
                   <span className="w-16 text-right text-xs text-gray-400 whitespace-nowrap" title={fullDate(fb.createdAt)}>
                     {timeAgo(fb.createdAt)}
                   </span>
@@ -526,7 +460,7 @@ export default function FeedbackList() {
                   return (
                     <button key={p} onClick={() => { const sp = new URLSearchParams(searchParams); sp.set("page", String(p)); setSearchParams(sp); }}
                       className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
-                        p === page ? "bg-blue-600 text-white" : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
+                        p === page ? "bg-pine-600 text-white" : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
                       }`}>
                       {p}
                     </button>
@@ -564,7 +498,7 @@ export default function FeedbackList() {
           </div>
           <div className="w-px h-6 bg-white/20" />
           <button onClick={bulkDelete}
-            className="px-3 py-1.5 rounded-md text-xs font-medium text-red-200 hover:bg-red-500/20">
+            className="px-3 py-1.5 rounded-md text-xs font-medium text-brick-200 hover:bg-brick-500/20">
             Delete
           </button>
           <button onClick={clearSelection}

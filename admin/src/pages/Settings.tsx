@@ -316,11 +316,11 @@ export default function Settings() {
     if (activeTab === "system" && user.role === "super_admin") fetchSysInfo();
   }, [activeTab]);
 
-  const inputCls = "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-colors";
-  const btnPrimary = "bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors";
+  const inputCls = "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-400 transition-colors";
+  const btnPrimary = "bg-pine-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-pine-700 disabled:opacity-50 transition-colors";
 
   const MsgBox = ({ text, type }: { text: string; type: string }) => (
-    <div className={`flex items-center gap-2 text-sm px-4 py-3 rounded-lg ${type === "error" ? "bg-red-50 text-red-700 border border-red-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}`}>
+    <div className={`flex items-center gap-2 text-sm px-4 py-3 rounded-lg ${type === "error" ? "bg-brick-50 text-brick-700 border border-brick-200" : "bg-pine-50 text-pine-700 border border-pine-200"}`}>
       {type === "error" ? (
         <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
       ) : (
@@ -358,7 +358,7 @@ export default function Settings() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-gray-900">Settings</h1>
         <p className="text-sm text-gray-500 mt-1">Manage your account and preferences</p>
       </div>
 
@@ -369,7 +369,7 @@ export default function Settings() {
             {visibleTabs.map((tab) => (
               <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                 className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors border-b border-gray-100 last:border-b-0 ${
-                  activeTab === tab.key ? "bg-blue-50 text-blue-600 font-medium" : "text-gray-600 hover:bg-gray-50"
+                  activeTab === tab.key ? "bg-pine-50 text-pine-600 font-medium" : "text-gray-600 hover:bg-gray-50"
                 }`}>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d={tab.icon} />
@@ -390,7 +390,7 @@ export default function Settings() {
                 <div className="flex items-center gap-4">
                   <label className="relative w-16 h-16 rounded-full cursor-pointer group">
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleAvatarUpload(e.target.files[0]); }} />
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-xl font-bold text-white overflow-hidden">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pine-500 to-dusk-600 flex items-center justify-center text-xl font-semibold text-white overflow-hidden">
                       {avatarUrl ? <img src={avatarUrl} alt={name} className="w-16 h-16 rounded-full object-cover" /> : name.charAt(0).toUpperCase()}
                     </div>
                     <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -418,7 +418,7 @@ export default function Settings() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Role</label>
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-pine-50 text-pine-700 text-sm font-medium">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
                     </svg>
@@ -428,7 +428,7 @@ export default function Settings() {
                 <div className="pt-2 flex items-center gap-3">
                   <button type="submit" disabled={saving} className={btnPrimary}>{saving ? "Saving..." : "Save Changes"}</button>
                   {profileMsg && (
-                    <span className="text-sm text-emerald-600 flex items-center gap-1">
+                    <span className="text-sm text-pine-600 flex items-center gap-1">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                       {profileMsg}
                     </span>
@@ -468,7 +468,7 @@ export default function Settings() {
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <SectionHeader title="Notification Preferences" desc="Choose which notifications you receive" />
               {notifLoading ? (
-                <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pine-600" /></div>
               ) : (
                 <div className="divide-y divide-gray-100">
                   {notifPrefs.map((pref) => {
@@ -483,14 +483,14 @@ export default function Settings() {
                           <label className="flex items-center gap-2 cursor-pointer">
                             <span className="text-xs text-gray-500">In-App</span>
                             <button type="button" onClick={() => togglePref(pref.type, "inApp")}
-                              className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full transition-colors ${pref.inApp ? "bg-blue-600" : "bg-gray-200"}`}>
+                              className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full transition-colors ${pref.inApp ? "bg-pine-600" : "bg-gray-200"}`}>
                               <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform mt-0.5 ${pref.inApp ? "translate-x-4 ml-0.5" : "translate-x-0.5"}`} />
                             </button>
                           </label>
                           <label className="flex items-center gap-2 cursor-pointer">
                             <span className="text-xs text-gray-500">Email</span>
                             <button type="button" onClick={() => togglePref(pref.type, "email")}
-                              className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full transition-colors ${pref.email ? "bg-blue-600" : "bg-gray-200"}`}>
+                              className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full transition-colors ${pref.email ? "bg-pine-600" : "bg-gray-200"}`}>
                               <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform mt-0.5 ${pref.email ? "translate-x-4 ml-0.5" : "translate-x-0.5"}`} />
                             </button>
                           </label>
@@ -500,7 +500,7 @@ export default function Settings() {
                   })}
                   <div className="px-6 py-4 flex items-center gap-3">
                     <button onClick={saveNotifPrefs} disabled={notifSaving} className={btnPrimary}>{notifSaving ? "Saving..." : "Save Preferences"}</button>
-                    {notifMsg && <span className="text-sm text-emerald-600">{notifMsg}</span>}
+                    {notifMsg && <span className="text-sm text-pine-600">{notifMsg}</span>}
                   </div>
                 </div>
               )}
@@ -530,8 +530,8 @@ export default function Settings() {
                   {(() => {
                     const info = getSelectedSmtpInfo();
                     return (
-                      <div className={`rounded-lg border p-4 ${info.type === "app" ? "bg-emerald-50 border-emerald-200" : info.type === "app-fallback" ? "bg-amber-50 border-amber-200" : "bg-gray-50 border-gray-200"}`}>
-                        <p className={`text-sm font-medium mb-2 ${info.type === "app" ? "text-emerald-800" : info.type === "app-fallback" ? "text-amber-800" : "text-gray-700"}`}>
+                      <div className={`rounded-lg border p-4 ${info.type === "app" ? "bg-pine-50 border-pine-200" : info.type === "app-fallback" ? "bg-ochre-50 border-ochre-200" : "bg-gray-50 border-gray-200"}`}>
+                        <p className={`text-sm font-medium mb-2 ${info.type === "app" ? "text-pine-800" : info.type === "app-fallback" ? "text-ochre-800" : "text-gray-700"}`}>
                           {info.type === "app" ? "Per-App SMTP" : info.type === "app-fallback" ? "No SMTP — fallback to global" : "Global SMTP Server"}
                         </p>
                         <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
@@ -544,7 +544,7 @@ export default function Settings() {
                     );
                   })()}
                   {testEmailMsg.text && (
-                    <div className={`flex items-start gap-2 text-sm px-4 py-3 rounded-lg ${testEmailMsg.type === "error" ? "bg-red-50 text-red-700 border border-red-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}`}>
+                    <div className={`flex items-start gap-2 text-sm px-4 py-3 rounded-lg ${testEmailMsg.type === "error" ? "bg-brick-50 text-brick-700 border border-brick-200" : "bg-pine-50 text-pine-700 border border-pine-200"}`}>
                       <div>
                         <p className="whitespace-pre-line">{testEmailMsg.text}</p>
                         {testEmailMsg.type === "error" && <p className="text-xs mt-1 opacity-75">Check SMTP credentials. Common issues: wrong password, port blocked, 2FA requiring an app password.</p>}
@@ -568,14 +568,14 @@ export default function Settings() {
                   <div className="divide-y divide-gray-100">
                     {testEmailHistory.map((entry, i) => (
                       <div key={i} className="px-6 py-3 flex items-center gap-3">
-                        <div className={`w-2 h-2 rounded-full ${entry.ok ? "bg-emerald-500" : "bg-red-500"}`} />
+                        <div className={`w-2 h-2 rounded-full ${entry.ok ? "bg-pine-500" : "bg-brick-500"}`} />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 text-sm">
                             <span className="font-medium text-gray-900 truncate">{entry.to}</span>
                             <span className="text-gray-300">via</span>
                             <span className="text-gray-500">{entry.source}</span>
                           </div>
-                          {entry.error && <p className="text-xs text-red-500 mt-0.5 truncate">{entry.error}</p>}
+                          {entry.error && <p className="text-xs text-brick-500 mt-0.5 truncate">{entry.error}</p>}
                         </div>
                         <span className="text-[11px] text-gray-400 flex-shrink-0">{entry.time}</span>
                       </div>
@@ -590,7 +590,7 @@ export default function Settings() {
                 <div className="p-6 space-y-4">
                   <div className="flex items-center gap-3 mb-2">
                     <label className="text-sm font-medium text-gray-700">Preview as:</label>
-                    <select value={testEmailAppId} onChange={(e) => setTestEmailAppId(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400">
+                    <select value={testEmailAppId} onChange={(e) => setTestEmailAppId(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-400">
                       <option value="">SupportDesk (default)</option>
                       {testEmailApps.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                     </select>
@@ -720,7 +720,7 @@ export default function Settings() {
                   {catAppId && (
                     <>
                       {catLoading ? (
-                        <div className="flex justify-center py-6"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                        <div className="flex justify-center py-6"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pine-600" /></div>
                       ) : categories.length === 0 ? (
                         <p className="text-sm text-gray-400 text-center py-6">No categories yet for this app</p>
                       ) : (
@@ -731,7 +731,7 @@ export default function Settings() {
                                 <div className="flex-1 flex items-center gap-2">
                                   <input type="text" value={editCatName} onChange={(e) => setEditCatName(e.target.value)} className="border border-gray-300 rounded px-2 py-1 text-sm flex-1" />
                                   <input type="text" value={editCatDesc} onChange={(e) => setEditCatDesc(e.target.value)} placeholder="Description" className="border border-gray-300 rounded px-2 py-1 text-sm flex-1" />
-                                  <button onClick={saveEditCat} className="text-blue-600 text-xs font-medium hover:text-blue-800">Save</button>
+                                  <button onClick={saveEditCat} className="text-pine-600 text-xs font-medium hover:text-pine-800">Save</button>
                                   <button onClick={() => setEditCat(null)} className="text-gray-400 text-xs hover:text-gray-600">Cancel</button>
                                 </div>
                               ) : (
@@ -742,10 +742,10 @@ export default function Settings() {
                                   </div>
                                   <div className="flex items-center gap-2">
                                     <button onClick={() => { setEditCat(cat); setEditCatName(cat.name); setEditCatDesc(cat.description || ""); }}
-                                      className="text-gray-400 hover:text-blue-600 transition-colors">
+                                      className="text-gray-400 hover:text-pine-600 transition-colors">
                                       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
                                     </button>
-                                    <button onClick={() => deleteCat(cat.id)} className="text-gray-400 hover:text-red-600 transition-colors">
+                                    <button onClick={() => deleteCat(cat.id)} className="text-gray-400 hover:text-brick-600 transition-colors">
                                       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                                     </button>
                                   </div>
@@ -886,7 +886,7 @@ export default function Settings() {
               <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">Saved Replies ({cannedReplies.length})</h3>
                 {cannedLoading ? (
-                  <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                  <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pine-600" /></div>
                 ) : cannedReplies.length === 0 ? (
                   <div className="text-center py-10 text-sm text-gray-400 border border-dashed border-gray-200 rounded-xl">No quick replies yet. Add one above.</div>
                 ) : (
@@ -896,19 +896,19 @@ export default function Settings() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <span className="text-sm font-medium text-gray-900">{cr.title}</span>
-                            {cr.shared && <span className="px-2 py-0.5 text-[10px] font-medium bg-blue-50 text-blue-600 rounded-full">Shared</span>}
+                            {cr.shared && <span className="px-2 py-0.5 text-[10px] font-medium bg-pine-50 text-pine-600 rounded-full">Shared</span>}
                             {cr.tag && <span className="px-2 py-0.5 text-[10px] font-medium bg-gray-100 text-gray-500 rounded-full">{cr.tag}</span>}
-                            {cr.locale && <span className="px-2 py-0.5 text-[10px] font-medium bg-violet-50 text-violet-600 rounded-full uppercase">{cr.locale}</span>}
+                            {cr.locale && <span className="px-2 py-0.5 text-[12px] font-medium bg-dusk-50 text-dusk-600 rounded-full">{cr.locale}</span>}
                           </div>
                           <p className="text-xs text-gray-500 line-clamp-2">{cr.body}</p>
                         </div>
                         <div className="flex gap-1 flex-shrink-0">
                           <button onClick={() => { setEditCanned(cr); setCannedForm({ title: cr.title, body: cr.body, shared: cr.shared, tag: cr.tag || "", locale: cr.locale || "" }); }}
-                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                            className="p-1.5 text-gray-400 hover:text-pine-600 hover:bg-pine-50 rounded-lg transition-colors">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
                           </button>
                           <button onClick={() => deleteCannedReply(cr.id)}
-                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                            className="p-1.5 text-gray-400 hover:text-brick-600 hover:bg-brick-50 rounded-lg transition-colors">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                           </button>
                         </div>
@@ -930,14 +930,14 @@ export default function Settings() {
                     <p className="text-sm text-gray-500 mt-0.5">{adminList.length} admin{adminList.length !== 1 ? "s" : ""} registered</p>
                   </div>
                   <button onClick={() => setShowRegForm(!showRegForm)}
-                    className="inline-flex items-center gap-1.5 bg-blue-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                    className="inline-flex items-center gap-1.5 bg-pine-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-pine-700 transition-colors">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                     Add Admin
                   </button>
                 </div>
 
                 {adminLoading ? (
-                  <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                  <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pine-600" /></div>
                 ) : (
                   <div className="divide-y divide-gray-100">
                     {adminList.map((admin) => (
@@ -951,12 +951,12 @@ export default function Settings() {
                         </div>
                         <div className="flex items-center gap-3">
                           {admin.id === user.id ? (
-                            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-pine-100 text-pine-700">
                               {admin.role === "super_admin" ? "Super Admin" : "Admin"}
                             </span>
                           ) : (
                             <select value={admin.role} onChange={(e) => changeAdminRole(admin.id, e.target.value)}
-                              className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                              className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-pine-500/20">
                               <option value="admin">Admin</option>
                               <option value="super_admin">Super Admin</option>
                             </select>
@@ -964,11 +964,11 @@ export default function Settings() {
                           {admin.id !== user.id && (
                             deleteConfirm === admin.id ? (
                               <div className="flex items-center gap-1">
-                                <button onClick={() => deleteAdmin(admin.id)} className="text-xs text-red-600 font-medium hover:text-red-800">Confirm</button>
+                                <button onClick={() => deleteAdmin(admin.id)} className="text-xs text-brick-600 font-medium hover:text-brick-800">Confirm</button>
                                 <button onClick={() => setDeleteConfirm(null)} className="text-xs text-gray-400 hover:text-gray-600">Cancel</button>
                               </div>
                             ) : (
-                              <button onClick={() => setDeleteConfirm(admin.id)} className="text-gray-400 hover:text-red-600 transition-colors">
+                              <button onClick={() => setDeleteConfirm(admin.id)} className="text-gray-400 hover:text-brick-600 transition-colors">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                               </button>
                             )
@@ -1020,24 +1020,24 @@ export default function Settings() {
                     <h2 className="text-base font-semibold text-gray-900">System Overview</h2>
                     <p className="text-sm text-gray-500 mt-0.5">Platform statistics and server information</p>
                   </div>
-                  <button onClick={fetchSysInfo} className="text-xs text-blue-600 hover:text-blue-800 font-medium">Refresh</button>
+                  <button onClick={fetchSysInfo} className="text-xs text-pine-600 hover:text-pine-800 font-medium">Refresh</button>
                 </div>
                 {sysLoading || !sysInfo ? (
-                  <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                  <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pine-600" /></div>
                 ) : (
                   <div className="p-6 space-y-6">
                     {/* Stats Grid */}
                     <div className="grid grid-cols-3 gap-4">
                       {[
-                        { label: "Apps", value: sysInfo.counts.totalApps, color: "bg-blue-50 text-blue-700" },
-                        { label: "Admins", value: sysInfo.counts.totalAdmins, color: "bg-violet-50 text-violet-700" },
-                        { label: "Users", value: sysInfo.counts.totalUsers, color: "bg-emerald-50 text-emerald-700" },
-                        { label: "Tickets", value: sysInfo.counts.totalTickets, color: "bg-amber-50 text-amber-700" },
-                        { label: "Feedbacks", value: sysInfo.counts.totalFeedbacks, color: "bg-pink-50 text-pink-700" },
+                        { label: "Apps", value: sysInfo.counts.totalApps, color: "bg-pine-50 text-pine-700" },
+                        { label: "Admins", value: sysInfo.counts.totalAdmins, color: "bg-dusk-50 text-dusk-700" },
+                        { label: "Users", value: sysInfo.counts.totalUsers, color: "bg-pine-50 text-pine-700" },
+                        { label: "Tickets", value: sysInfo.counts.totalTickets, color: "bg-ochre-50 text-ochre-700" },
+                        { label: "Feedbacks", value: sysInfo.counts.totalFeedbacks, color: "bg-dusk-50 text-dusk-700" },
                         { label: "Categories", value: sysInfo.counts.totalCategories, color: "bg-gray-50 text-gray-700" },
                       ].map((s) => (
                         <div key={s.label} className={`rounded-lg p-4 ${s.color}`}>
-                          <p className="text-2xl font-bold">{s.value}</p>
+                          <p className="text-2xl font-semibold">{s.value}</p>
                           <p className="text-xs font-medium mt-0.5 opacity-75">{s.label}</p>
                         </div>
                       ))}

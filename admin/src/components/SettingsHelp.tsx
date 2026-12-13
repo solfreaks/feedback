@@ -25,7 +25,7 @@ const TOPICS: Topic[] = [
       <div className="space-y-2 text-xs text-gray-700">
         <p>
           Open the{" "}
-          <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+          <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer" className="text-pine-600 hover:underline">
             Google Cloud Console → Credentials
           </a>{" "}
           and create an OAuth client.
@@ -61,7 +61,7 @@ const TOPICS: Topic[] = [
           <li>
             <strong>Gmail:</strong> host <code className="bg-gray-100 px-1 rounded">smtp.gmail.com</code>,
             port <code className="bg-gray-100 px-1 rounded">587</code>, auth with an{" "}
-            <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">App Password</a>
+            <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" className="text-pine-600 hover:underline">App Password</a>
             {" "}(not your login password)
           </li>
           <li>
@@ -84,7 +84,7 @@ const TOPICS: Topic[] = [
         <ol className="list-decimal list-inside space-y-1 pl-1">
           <li>
             Open the{" "}
-            <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+            <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="text-pine-600 hover:underline">
               Firebase Console
             </a>{" "}
             and pick the project tied to this app.
@@ -102,7 +102,7 @@ const TOPICS: Topic[] = [
             <strong>Send test push to my device</strong> to verify end-to-end delivery.
           </li>
         </ol>
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-800">
+        <div className="bg-ochre-50 border border-ochre-200 rounded-lg p-2.5 text-[11px] text-ochre-800">
           <strong>Keep the private key secret.</strong> Each app on a different Firebase project needs its own credentials.
         </div>
       </div>
@@ -159,7 +159,7 @@ export default function SettingsHelp() {
           <div
             key={t.key}
             className={`rounded-lg border transition-colors ${
-              isOpen ? "border-blue-200 bg-blue-50/30" : "border-gray-200 bg-white"
+              isOpen ? "border-pine-200 bg-pine-50/30" : "border-gray-200 bg-white"
             }`}
           >
             <button
@@ -180,7 +180,7 @@ export default function SettingsHelp() {
                 <div className="text-xs text-gray-500 mt-0.5">{t.description}</div>
               </div>
             </button>
-            {isOpen && <div className="px-4 pb-4 pl-11 border-t border-blue-100 pt-3">{t.body}</div>}
+            {isOpen && <div className="px-4 pb-4 pl-11 border-t border-pine-100 pt-3">{t.body}</div>}
           </div>
         );
       })}

@@ -18,8 +18,8 @@ import type { App } from "../types";
 
 const inputCls =
   "w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 " +
-  "placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 " +
-  "focus:bg-white focus:border-blue-300 transition-all";
+  "placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pine-500/20 " +
+  "focus:bg-white focus:border-pine-300 transition-all";
 
 type Announcement = {
   id: string;
@@ -48,7 +48,7 @@ function appIconOrInitial(app: App, size = 64) {
   }
   return (
     <div
-      className="rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-white flex items-center justify-center font-semibold"
+      className="rounded-xl bg-gradient-to-br from-pine-500 to-dusk-600 text-white flex items-center justify-center font-semibold"
       style={{ width: size, height: size, fontSize: size * 0.45 }}
     >
       {platformIcon[app.platform || ""] || app.name.charAt(0).toUpperCase()}
@@ -531,7 +531,7 @@ export default function AppDetail() {
     return (
       <div className="text-center py-16">
         <h2 className="text-lg font-semibold text-gray-900">App not found</h2>
-        <Link to="/apps" className="inline-block mt-3 text-sm text-blue-600 hover:text-blue-700">← Back to Apps</Link>
+        <Link to="/apps" className="inline-block mt-3 text-sm text-pine-600 hover:text-pine-700">← Back to Apps</Link>
       </div>
     );
   }
@@ -545,18 +545,8 @@ export default function AppDetail() {
         <span className="text-gray-900 font-medium">{app.name}</span>
       </div>
 
-      {/* Header — subtle radial wash on top-left for identity, still white at the form edge. */}
-      <div className="relative overflow-hidden bg-white rounded-xl border border-gray-200 p-5 mb-4 flex items-start gap-4 animate-fade-in-up">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -left-16 w-80 h-80 rounded-full opacity-[0.08]"
-          style={{ background: "radial-gradient(closest-side, #2563eb, transparent)" }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-16 -right-16 w-80 h-80 rounded-full opacity-[0.06]"
-          style={{ background: "radial-gradient(closest-side, #7c3aed, transparent)" }}
-        />
+      {/* Header */}
+      <div className="relative overflow-hidden bg-white rounded-xl border border-gray-200 p-5 mb-4 flex items-start gap-4">
         {/* Photo with hover-overlay upload */}
         <div className="relative z-10 group flex-shrink-0">
           {appIconOrInitial(app, 72)}
@@ -592,8 +582,8 @@ export default function AppDetail() {
           <div className="flex items-center gap-3 flex-wrap">
             {app.isActive && (
               <span className="relative flex h-2 w-2" title="Active" aria-label="Active">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-pine-400 opacity-75 animate-ping" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-pine-500" />
               </span>
             )}
             {editingName ? (
@@ -608,13 +598,13 @@ export default function AppDetail() {
                   else if (e.key === "Escape") setEditingName(false);
                 }}
                 disabled={savingName}
-                className="text-3xl font-bold tracking-tight text-gray-900 bg-transparent border-b-2 border-blue-400 focus:outline-none px-0 py-0.5 min-w-0 max-w-full"
+                className="text-3xl font-semibold tracking-tight text-gray-900 bg-transparent border-b-2 border-pine-400 focus:outline-none px-0 py-0.5 min-w-0 max-w-full"
               />
             ) : (
               <button
                 onClick={startEditName}
                 title="Click to rename"
-                className="group text-3xl font-bold tracking-tight text-gray-900 truncate hover:text-blue-700 text-left flex items-center gap-1.5 transition-colors"
+                className="group text-3xl font-semibold tracking-tight text-gray-900 truncate hover:text-pine-700 text-left flex items-center gap-1.5 transition-colors"
               >
                 <span className="truncate">{app.name}</span>
                 <svg className="w-5 h-5 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -626,7 +616,7 @@ export default function AppDetail() {
               onClick={toggleActive}
               className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 app.isActive
-                  ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                  ? "bg-pine-100 text-pine-700 hover:bg-pine-200"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
@@ -647,7 +637,7 @@ export default function AppDetail() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 border-b border-gray-200 flex items-end gap-1 animate-fade-in-up [animation-delay:40ms]">
+      <div className="mb-4 border-b border-gray-200 flex items-end gap-1 [animation-delay:40ms]">
         {(
           [
             { key: "overview", label: "Overview", badge: undefined, badgeTint: undefined },
@@ -662,7 +652,7 @@ export default function AppDetail() {
               type="button"
               onClick={() => setTab(t.key)}
               className={`relative px-4 py-2.5 text-sm font-medium transition-colors ${
-                active ? "text-blue-700" : "text-gray-500 hover:text-gray-800"
+                active ? "text-pine-700" : "text-gray-500 hover:text-gray-800"
               }`}
             >
               <span className="inline-flex items-center gap-2">
@@ -670,9 +660,9 @@ export default function AppDetail() {
                 {t.badge !== undefined && t.badge > 0 && (
                   <span className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-semibold rounded-full ${
                     t.badgeTint === "amber"
-                      ? "bg-amber-100 text-amber-700"
+                      ? "bg-ochre-100 text-ochre-700"
                       : active
-                        ? "bg-blue-100 text-blue-700"
+                        ? "bg-pine-100 text-pine-700"
                         : "bg-gray-100 text-gray-600"
                   }`}>
                     {t.badge}
@@ -680,7 +670,7 @@ export default function AppDetail() {
                 )}
               </span>
               {active && (
-                <span className="absolute left-2 right-2 -bottom-px h-0.5 bg-blue-600 rounded-t" />
+                <span className="absolute left-2 right-2 -bottom-px h-0.5 bg-pine-600 rounded-t" />
               )}
             </button>
           );
@@ -690,14 +680,14 @@ export default function AppDetail() {
       {activeTab === "overview" && (
       <>
       {/* Overview cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 animate-fade-in-up [animation-delay:80ms]">
-        <OverviewCard label="Tickets" value={animTickets} tint="bg-blue-50 text-blue-700" href={`/tickets?appId=${app.id}`} />
-        <OverviewCard label="Open tickets" value={animOpen} tint="bg-amber-50 text-amber-700" href={`/tickets?appId=${app.id}&status=open`} />
-        <OverviewCard label="Feedback" value={animFeedback} tint="bg-violet-50 text-violet-700" href={`/feedbacks?appId=${app.id}`} />
-        <div className={`bg-white rounded-xl border p-3 transition-colors ${firebaseOk ? "border-emerald-200" : "border-amber-200"}`}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 [animation-delay:80ms]">
+        <OverviewCard label="Tickets" value={animTickets} tint="bg-pine-50 text-pine-700" href={`/tickets?appId=${app.id}`} />
+        <OverviewCard label="Open tickets" value={animOpen} tint="bg-ochre-50 text-ochre-700" href={`/tickets?appId=${app.id}&status=open`} />
+        <OverviewCard label="Feedback" value={animFeedback} tint="bg-dusk-50 text-dusk-700" href={`/feedbacks?appId=${app.id}`} />
+        <div className={`bg-white rounded-xl border p-3 transition-colors ${firebaseOk ? "border-pine-200" : "border-ochre-200"}`}>
           <div className="text-xs text-gray-500 mb-1">Push (Firebase)</div>
           <div className="flex items-center gap-1.5">
-            <span className={`w-2 h-2 rounded-full ${firebaseOk ? "bg-emerald-500" : "bg-amber-500 animate-soft-pulse"}`} />
+            <span className={`w-2 h-2 rounded-full ${firebaseOk ? "bg-pine-500" : "bg-ochre-500 animate-soft-pulse"}`} />
             <span className="text-sm font-semibold text-gray-900">{firebaseOk ? "Configured" : "Not set up"}</span>
           </div>
         </div>
@@ -705,30 +695,30 @@ export default function AppDetail() {
 
       {/* Setup progress banner */}
       {setupPct < 100 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4 animate-fade-in-up [animation-delay:160ms]">
+        <div className="bg-ochre-50 border border-ochre-200 rounded-xl p-4 mb-4 [animation-delay:160ms]">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-amber-900">
+              <p className="text-sm font-semibold text-ochre-900">
                 Setup {setupPct}% complete · {setupTotal - setupDone} {setupTotal - setupDone === 1 ? "step" : "steps"} remaining
               </p>
-              <p className="text-xs text-amber-800 mt-0.5">
+              <p className="text-xs text-ochre-800 mt-0.5">
                 {setupRows.filter((r) => !r.done).map((r) => r.label).join(" · ")}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setTab("settings")}
-              className="shrink-0 px-3 py-1.5 bg-amber-600 text-white text-xs font-medium rounded-lg hover:bg-amber-700 transition-transform active:scale-95"
+              className="shrink-0 px-3 py-1.5 bg-ochre-600 text-white text-xs font-medium rounded-lg hover:bg-ochre-700 transition-transform active:scale-95"
             >
               Finish setup
             </button>
           </div>
-          <div className="mt-3 h-1.5 w-full bg-amber-200 rounded-full overflow-hidden">
+          <div className="mt-3 h-1.5 w-full bg-ochre-200 rounded-full overflow-hidden">
             {/* Animated fill: starts at 0, slides to setupPct over 900ms once
                 the page has loaded. key on animated so it restarts on refetch. */}
             <div
               key={animated ? "done" : "idle"}
-              className="h-full bg-amber-600 transition-[width] duration-[900ms] ease-out"
+              className="h-full bg-ochre-600 transition-[width] duration-[900ms] ease-out"
               style={{ width: animated ? `${setupPct}%` : "0%" }}
             />
           </div>
@@ -736,7 +726,7 @@ export default function AppDetail() {
       )}
 
       {/* API key */}
-      <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4 animate-fade-in-up [animation-delay:240ms]">
+      <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4 [animation-delay:240ms]">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-gray-900">API key</h3>
@@ -746,14 +736,14 @@ export default function AppDetail() {
             <button
               onClick={copyKey}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                copiedKey ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                copiedKey ? "bg-pine-100 text-pine-700" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               {copiedKey ? "Copied!" : "Copy"}
             </button>
             <button
               onClick={() => setRegenConfirm(true)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100"
+              className="px-3 py-1.5 rounded-lg text-xs font-medium text-ochre-700 bg-ochre-50 hover:bg-ochre-100"
             >
               Regenerate
             </button>
@@ -765,7 +755,7 @@ export default function AppDetail() {
       </div>
 
       {/* Admins (overview tab) */}
-      <section className="bg-white rounded-xl border border-gray-200 p-5 mb-4 animate-fade-in-up [animation-delay:320ms]">
+      <section className="bg-white rounded-xl border border-gray-200 p-5 mb-4 [animation-delay:320ms]">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-gray-900">
             Assigned admins <span className="text-gray-400 font-normal">— responsible for tickets & feedback</span>
@@ -785,8 +775,8 @@ export default function AppDetail() {
                   onClick={() => setSelectedAdminIds(picked ? selectedAdminIds.filter((x) => x !== a.id) : [...selectedAdminIds, a.id])}
                   className={`group inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 active:scale-95 ${
                     picked
-                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-                      : "bg-white text-gray-700 border-gray-300 hover:border-blue-400 hover:bg-blue-50"
+                      ? "bg-pine-600 text-white border-pine-600 shadow-sm"
+                      : "bg-white text-gray-700 border-gray-300 hover:border-pine-400 hover:bg-pine-50"
                   }`}
                 >
                   <Avatar name={a.name} avatarUrl={a.avatarUrl ?? undefined} size={18} />
@@ -805,7 +795,7 @@ export default function AppDetail() {
           <button
             onClick={save}
             disabled={saving || !form.name.trim()}
-            className="px-4 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-transform active:scale-95"
+            className="px-4 py-1.5 rounded-lg text-xs font-medium bg-pine-600 text-white hover:bg-pine-700 disabled:opacity-50 transition-transform active:scale-95"
           >
             {saving ? "Saving…" : "Save assignments"}
           </button>
@@ -817,20 +807,20 @@ export default function AppDetail() {
       {activeTab === "announcements" && (
       <>
       {/* Stat strip — quick read on broadcast cadence. */}
-      <div className="grid grid-cols-3 gap-2 mb-4 animate-fade-in-up">
-        <AnnounceStat label="Total sent" value={announcements.length} tint="from-violet-50 to-violet-50/40" dotClass="bg-violet-500" />
-        <AnnounceStat label="Last 7 days" value={announceSent7d} tint="from-blue-50 to-blue-50/40" dotClass="bg-blue-500" />
-        <AnnounceStat label="Last 30 days" value={announceSent30d} tint="from-emerald-50 to-emerald-50/40" dotClass="bg-emerald-500" />
+      <div className="grid grid-cols-3 gap-2 mb-4">
+        <AnnounceStat label="Total sent" value={announcements.length} tint="from-dusk-50 to-dusk-50/40" dotClass="bg-dusk-500" />
+        <AnnounceStat label="Last 7 days" value={announceSent7d} tint="from-pine-50 to-pine-50/40" dotClass="bg-pine-500" />
+        <AnnounceStat label="Last 30 days" value={announceSent30d} tint="from-pine-50 to-pine-50/40" dotClass="bg-pine-500" />
       </div>
 
       {/* Composer + live device preview side-by-side. The preview gives the
           admin instant feedback on what the push will look like on a phone —
           pure visual, wired directly to the current input state. */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 mb-4 animate-fade-in-up [animation-delay:60ms]">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 mb-4 [animation-delay:60ms]">
         {/* Composer */}
         <section className="bg-white rounded-xl border border-gray-200 p-5">
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-violet-100 text-violet-600">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-dusk-100 text-dusk-600">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535" />
               </svg>
@@ -844,7 +834,7 @@ export default function AppDetail() {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-gray-600">Title</label>
-                <span className={`text-[11px] tabular-nums ${announceTitle.length > 70 ? "text-amber-600" : "text-gray-400"}`}>
+                <span className={`text-[11px] tabular-nums ${announceTitle.length > 70 ? "text-ochre-600" : "text-gray-400"}`}>
                   {announceTitle.length}/80
                 </span>
               </div>
@@ -861,7 +851,7 @@ export default function AppDetail() {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-gray-600">Body</label>
-                <span className={`text-[11px] tabular-nums ${announceBody.length > 220 ? "text-amber-600" : "text-gray-400"}`}>
+                <span className={`text-[11px] tabular-nums ${announceBody.length > 220 ? "text-ochre-600" : "text-gray-400"}`}>
                   {announceBody.length}/240
                 </span>
               </div>
@@ -898,7 +888,7 @@ export default function AppDetail() {
                     key={p}
                     type="button"
                     onClick={() => setAnnounceLink(p)}
-                    className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-50 hover:text-blue-700 font-mono transition-colors"
+                    className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 hover:bg-pine-50 hover:text-pine-700 font-mono transition-colors"
                   >
                     {p}
                   </button>
@@ -915,14 +905,14 @@ export default function AppDetail() {
               </div>
               <div className="flex items-center gap-3">
                 {announceResult && (
-                  <span className={`text-xs ${announceResult.ok ? "text-emerald-600" : "text-red-600"}`}>
+                  <span className={`text-xs ${announceResult.ok ? "text-pine-600" : "text-brick-600"}`}>
                     {announceResult.msg}
                   </span>
                 )}
                 <button
                   onClick={sendAnnouncement}
                   disabled={announcing || !announceTitle.trim() || !announceBody.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50 transition-all active:scale-95 shadow-sm hover:shadow"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-dusk-600 text-white hover:bg-dusk-700 disabled:opacity-50 transition-all active:scale-95 shadow-sm hover:shadow"
                 >
                   {announcing ? (
                     <>
@@ -945,7 +935,7 @@ export default function AppDetail() {
 
         {/* Live phone preview */}
         <aside className="lg:sticky lg:top-6 self-start">
-          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 text-center">Live preview</div>
+          <div className="text-[12px] font-semibold text-gray-400 mb-2 text-center">Live preview</div>
           <div className="relative mx-auto w-[260px] rounded-[32px] bg-gray-900 p-3 shadow-xl">
             <div className="absolute top-3 left-1/2 -translate-x-1/2 w-16 h-1 rounded-full bg-gray-700" />
             <div className="rounded-[24px] bg-gradient-to-b from-slate-100 to-slate-200 pt-7 pb-4 px-3 min-h-[340px]">
@@ -973,7 +963,7 @@ export default function AppDetail() {
                       {announceBody || "Your body text will show up in the notification shade and in the in-app feed."}
                     </div>
                     {announceLink && (
-                      <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded font-mono truncate max-w-full">
+                      <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-pine-600 bg-pine-50 px-1.5 py-0.5 rounded font-mono truncate max-w-full">
                         <svg className="w-2.5 h-2.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757" />
                         </svg>
@@ -995,7 +985,7 @@ export default function AppDetail() {
       </div>
 
       {/* Past announcements — searchable, day-grouped timeline */}
-      <section className="bg-white rounded-xl border border-gray-200 p-5 mb-4 animate-fade-in-up [animation-delay:120ms]">
+      <section className="bg-white rounded-xl border border-gray-200 p-5 mb-4 [animation-delay:120ms]">
         <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
           <h3 className="text-sm font-semibold text-gray-900">
             History{" "}
@@ -1014,7 +1004,7 @@ export default function AppDetail() {
                 value={announceSearch}
                 onChange={(e) => setAnnounceSearch(e.target.value)}
                 placeholder="Search title or body…"
-                className="w-full pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-300"
+                className="w-full pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:bg-white focus:border-pine-300"
               />
             </div>
           )}
@@ -1028,8 +1018,8 @@ export default function AppDetail() {
               style={{ background: "radial-gradient(circle at 50% 0%, rgba(124,58,237,0.08), transparent 60%)" }}
             />
             <div className="relative">
-              <div className="mx-auto w-14 h-14 rounded-full bg-violet-100 flex items-center justify-center mb-3">
-                <svg className="w-7 h-7 text-violet-500" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+              <div className="mx-auto w-14 h-14 rounded-full bg-dusk-100 flex items-center justify-center mb-3">
+                <svg className="w-7 h-7 text-dusk-500" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535" />
                 </svg>
               </div>
@@ -1044,7 +1034,7 @@ export default function AppDetail() {
             <p className="text-sm text-gray-500">No matches for "{announceSearch}".</p>
             <button
               onClick={() => setAnnounceSearch("")}
-              className="mt-2 text-xs text-violet-600 hover:text-violet-700 font-medium"
+              className="mt-2 text-xs text-dusk-600 hover:text-dusk-700 font-medium"
             >
               Clear search
             </button>
@@ -1053,18 +1043,18 @@ export default function AppDetail() {
           <div className="space-y-5">
             {groupedAnnouncements.map((bucket) => (
               <div key={bucket.label}>
-                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[12px] font-semibold text-gray-400 mb-2 flex items-center gap-2">
                   {bucket.label}
                   <span className="flex-1 h-px bg-gray-100" />
                   <span className="text-gray-300 normal-case tracking-normal font-medium">{bucket.items.length}</span>
                 </div>
                 <div className="relative">
-                  <div className="absolute left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-violet-200 via-gray-200 to-transparent" />
+                  <div className="absolute left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-dusk-200 via-gray-200 to-transparent" />
                   <ul className="space-y-3">
                     {bucket.items.map((a) => (
                       <li key={a.id} className="relative pl-10 group">
-                        <span className="absolute left-2 top-2 w-3 h-3 rounded-full bg-white border-2 border-violet-500 shadow-sm group-hover:scale-110 transition-transform" />
-                        <div className="rounded-lg border border-gray-100 p-3 hover:border-violet-200 hover:bg-violet-50/30 transition-colors">
+                        <span className="absolute left-2 top-2 w-3 h-3 rounded-full bg-white border-2 border-dusk-500 shadow-sm group-hover:scale-110 transition-transform" />
+                        <div className="rounded-lg border border-gray-100 p-3 hover:border-dusk-200 hover:bg-dusk-50/30 transition-colors">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
@@ -1078,7 +1068,7 @@ export default function AppDetail() {
                               </div>
                               <p className="text-sm text-gray-600 mt-1 break-words whitespace-pre-wrap leading-relaxed">{a.body}</p>
                               {a.link && (
-                                <div className="mt-2 inline-flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded font-mono break-all">
+                                <div className="mt-2 inline-flex items-center gap-1 text-xs text-pine-600 bg-pine-50 px-2 py-0.5 rounded font-mono break-all">
                                   <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757" />
                                   </svg>
@@ -1088,7 +1078,7 @@ export default function AppDetail() {
                             </div>
                             <button
                               onClick={() => setAnnounceDeleteTarget(a)}
-                              className="flex-shrink-0 p-1.5 rounded-md text-gray-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
+                              className="flex-shrink-0 p-1.5 rounded-md text-gray-300 hover:text-brick-600 hover:bg-brick-50 opacity-0 group-hover:opacity-100 transition-all"
                               title="Delete announcement"
                               aria-label="Delete announcement"
                             >
@@ -1113,7 +1103,7 @@ export default function AppDetail() {
       {activeTab === "settings" && (
       <>
       {/* Settings */}
-      <section id="settings" className="bg-white rounded-xl border border-gray-200 p-5 mb-4 scroll-mt-6 animate-fade-in-up">
+      <section id="settings" className="bg-white rounded-xl border border-gray-200 p-5 mb-4 scroll-mt-6">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 className="text-sm font-semibold text-gray-900">Settings</h3>
@@ -1121,7 +1111,7 @@ export default function AppDetail() {
           </div>
           <button
             onClick={() => setShowSettingsHelp((v) => !v)}
-            className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700"
+            className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-pine-600 hover:text-pine-700"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
@@ -1155,7 +1145,7 @@ export default function AppDetail() {
         </div>
 
         {/* Email */}
-        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-3">Email</h4>
+        <h4 className="text-xs font-semibold text-gray-500 mt-6 mb-3">Email</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Sender email" optional>
             <input type="email" value={form.emailFrom} onChange={(e) => setForm({ ...form, emailFrom: e.target.value })} placeholder="noreply@example.com" className={inputCls} />
@@ -1178,12 +1168,12 @@ export default function AppDetail() {
         </div>
 
         {/* Firebase */}
-        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-3 flex items-center gap-2">
+        <h4 className="text-xs font-semibold text-gray-500 mt-6 mb-3 flex items-center gap-2">
           <span>Push notifications (Firebase)</span>
           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${
-            firebaseOk ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+            firebaseOk ? "bg-pine-100 text-pine-700" : "bg-ochre-100 text-ochre-700"
           }`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${firebaseOk ? "bg-emerald-500" : "bg-amber-500"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${firebaseOk ? "bg-pine-500" : "bg-ochre-500"}`} />
             {firebaseOk ? "Configured" : "Not set up"}
           </span>
         </h4>
@@ -1201,17 +1191,17 @@ export default function AppDetail() {
           }}
           className={`relative rounded-xl border-2 border-dashed p-4 mb-4 transition-all ${
             fbImportDragOver
-              ? "border-violet-400 bg-violet-50"
+              ? "border-dusk-400 bg-dusk-50"
               : fbImportOk
-                ? "border-emerald-300 bg-emerald-50/50"
+                ? "border-pine-300 bg-pine-50/50"
                 : fbImportError
-                  ? "border-red-300 bg-red-50/50"
+                  ? "border-brick-300 bg-brick-50/50"
                   : "border-gray-200 bg-gray-50/50 hover:border-gray-300"
           }`}
         >
           <div className="flex items-start gap-3">
             <span className={`inline-flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 ${
-              fbImportOk ? "bg-emerald-100 text-emerald-600" : "bg-violet-100 text-violet-600"
+              fbImportOk ? "bg-pine-100 text-pine-600" : "bg-dusk-100 text-dusk-600"
             }`}>
               {fbImportOk ? (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
@@ -1263,7 +1253,7 @@ export default function AppDetail() {
                 <span className="text-[11px] text-gray-400">or drop the .json file here</span>
               </div>
               {fbImportError && (
-                <p className="text-xs text-red-600 mt-2 flex items-start gap-1">
+                <p className="text-xs text-brick-600 mt-2 flex items-start gap-1">
                   <svg className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                   </svg>
@@ -1313,10 +1303,10 @@ export default function AppDetail() {
               {testPushSending ? "Sending…" : "Send test push to my device"}
             </button>
             {fbResult && (
-              <span className={`text-xs ${fbResult.ok ? "text-emerald-600" : "text-red-600"}`}>{fbResult.msg}</span>
+              <span className={`text-xs ${fbResult.ok ? "text-pine-600" : "text-brick-600"}`}>{fbResult.msg}</span>
             )}
             {testPushResult && (
-              <span className={`text-xs ${testPushResult.ok ? "text-emerald-600" : "text-red-600"}`}>{testPushResult.msg}</span>
+              <span className={`text-xs ${testPushResult.ok ? "text-pine-600" : "text-brick-600"}`}>{testPushResult.msg}</span>
             )}
           </div>
         </div>
@@ -1325,13 +1315,13 @@ export default function AppDetail() {
         <div className="mt-6 pt-5 border-t border-gray-100 flex items-center justify-between gap-3">
           <div>
             {saveMsg && (
-              <span className={`text-sm ${saveMsg.ok ? "text-emerald-600" : "text-red-600"}`}>{saveMsg.msg}</span>
+              <span className={`text-sm ${saveMsg.ok ? "text-pine-600" : "text-brick-600"}`}>{saveMsg.msg}</span>
             )}
           </div>
           <button
             onClick={save}
             disabled={saving || !form.name.trim()}
-            className="px-5 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-transform active:scale-95"
+            className="px-5 py-2 rounded-lg text-sm font-medium bg-pine-600 text-white hover:bg-pine-700 disabled:opacity-50 transition-transform active:scale-95"
           >
             {saving ? "Saving…" : "Save changes"}
           </button>
@@ -1340,16 +1330,16 @@ export default function AppDetail() {
 
       {/* Danger zone — visible only on the Settings tab, where destructive
           actions belong. */}
-      <section className="bg-red-50 border border-red-200 rounded-xl p-5 mb-8">
-        <h3 className="text-sm font-semibold text-red-900">Danger zone</h3>
-        <p className="text-xs text-red-800 mt-0.5">Deleting an app removes all its tickets, feedback, and announcements. This cannot be undone.</p>
+      <section className="bg-brick-50 border border-brick-200 rounded-xl p-5 mb-8">
+        <h3 className="text-sm font-semibold text-brick-900">Danger zone</h3>
+        <p className="text-xs text-brick-800 mt-0.5">Deleting an app removes all its tickets, feedback, and announcements. This cannot be undone.</p>
         {deleteConfirm ? (
           <div className="mt-3 flex items-center gap-2">
-            <button onClick={deleteApp} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700">Yes, delete app</button>
-            <button onClick={() => setDeleteConfirm(false)} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-red-200 bg-white text-red-700 hover:bg-red-50">Cancel</button>
+            <button onClick={deleteApp} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-brick-600 text-white hover:bg-brick-700">Yes, delete app</button>
+            <button onClick={() => setDeleteConfirm(false)} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-brick-200 bg-white text-brick-700 hover:bg-brick-50">Cancel</button>
           </div>
         ) : (
-          <button onClick={() => setDeleteConfirm(true)} className="mt-3 px-3 py-1.5 rounded-lg text-xs font-medium border border-red-300 bg-white text-red-700 hover:bg-red-100">
+          <button onClick={() => setDeleteConfirm(true)} className="mt-3 px-3 py-1.5 rounded-lg text-xs font-medium border border-brick-300 bg-white text-brick-700 hover:bg-brick-100">
             Delete this app
           </button>
         )}
@@ -1365,7 +1355,7 @@ export default function AppDetail() {
           className="fixed bottom-8 left-1/2 z-40 bg-gray-900 text-white px-4 py-2.5 rounded-full shadow-lg text-sm font-medium animate-slide-up flex items-center gap-2"
           style={{ transform: "translateX(-50%)" }}
         >
-          <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-pine-400" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
           {saveMsg.msg}
@@ -1396,7 +1386,7 @@ export default function AppDetail() {
                   setAnnounceDeleteTarget(null);
                   if (target) deleteAnnouncement(target.id);
                 }}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700"
+                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-brick-600 text-white hover:bg-brick-700"
               >
                 Delete
               </button>
@@ -1413,7 +1403,7 @@ export default function AppDetail() {
             <p className="text-sm text-gray-600 mt-2">Existing installs will stop working until you push a new build with the new key.</p>
             <div className="flex justify-end gap-2 mt-4">
               <button onClick={() => setRegenConfirm(false)} className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
-              <button onClick={regenerateKey} className="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-600 text-white hover:bg-amber-700">Regenerate</button>
+              <button onClick={regenerateKey} className="px-3 py-1.5 rounded-lg text-sm font-medium bg-ochre-600 text-white hover:bg-ochre-700">Regenerate</button>
             </div>
           </div>
         </div>
@@ -1424,13 +1414,9 @@ export default function AppDetail() {
 
 function OverviewCard({ label, value, tint, href }: { label: string; value: number; tint: string; href?: string }) {
   const content = (
-    <div
-      className={`rounded-xl border border-gray-200 bg-white p-3 transition-all duration-200 ${
-        href ? "hover:border-gray-300 hover:shadow-md hover:-translate-y-0.5 cursor-pointer" : ""
-      }`}
-    >
-      <div className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${tint} mb-1`}>{label}</div>
-      <div className="text-2xl font-semibold text-gray-900 tabular-nums">{value}</div>
+    <div className={`rounded-xl border border-gray-200 bg-white px-4 py-3 ${href ? "hover:bg-gray-50" : ""}`} data-tint={tint}>
+      <div className="text-[12.5px] text-gray-500 mb-1">{label}</div>
+      <div className="text-[24px] leading-none font-semibold tracking-[-0.02em] text-gray-900 tabular-nums">{value}</div>
     </div>
   );
   return href ? <Link to={href} className="block">{content}</Link> : content;
@@ -1443,7 +1429,7 @@ function AnnounceStat({ label, value, tint, dotClass }: { label: string; value: 
         <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
         {label}
       </div>
-      <div className="text-xl font-bold text-gray-900 tabular-nums leading-tight">{value}</div>
+      <div className="text-xl font-semibold text-gray-900 tabular-nums leading-tight">{value}</div>
     </div>
   );
 }
@@ -1453,7 +1439,7 @@ function Field({ label, required, optional, className, children }: { label: stri
     <div className={className}>
       <label className="block text-xs font-medium text-gray-600 mb-1">
         {label}
-        {required && <span className="text-red-500 ml-0.5">*</span>}
+        {required && <span className="text-brick-500 ml-0.5">*</span>}
         {optional && <span className="text-gray-400 font-normal ml-1">(optional)</span>}
       </label>
       {children}

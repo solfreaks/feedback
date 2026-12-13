@@ -44,7 +44,7 @@ function prefetchPage(path: string) {
 function PageFallback() {
   return (
     <div className="flex items-center justify-center py-24" role="status" aria-label="Loading">
-      <div className="w-8 h-8 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-gray-200 border-t-pine-500 rounded-full animate-spin" />
     </div>
   );
 }
@@ -74,12 +74,12 @@ const mainNav = [
 ];
 
 const supportNav = [
-  { to: "/tickets", label: "Tickets", section: "support", badgeKey: "openTickets" as const, badgeColor: "bg-blue-500", icon: (
+  { to: "/tickets", label: "Tickets", section: "support", badgeKey: "openTickets" as const, badgeColor: "bg-pine-500", icon: (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" />
     </svg>
   )},
-  { to: "/feedbacks", label: "Feedbacks", section: "support", badgeKey: "newFeedbacks" as const, badgeColor: "bg-amber-500", icon: (
+  { to: "/feedbacks", label: "Feedback", section: "support", badgeKey: "newFeedbacks" as const, badgeColor: "bg-ochre-500", icon: (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
     </svg>
@@ -87,12 +87,12 @@ const supportNav = [
 ];
 
 const manageNav = [
-  { to: "/users", label: "Users", section: "manage", badgeKey: "totalUsers" as const, icon: (
+  { to: "/users", label: "Users", section: "manage", icon: (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
     </svg>
   )},
-  { to: "/apps", label: "Apps", section: "manage", badgeKey: "totalApps" as const, icon: (
+  { to: "/apps", label: "Apps", section: "manage", icon: (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L12 12.75l-5.571-3m11.142 0l4.179 2.25L12 17.25l-9.75-5.25 4.179-2.25m11.142 0l4.179 2.25L12 21.75l-9.75-5.25 4.179-2.25" />
     </svg>
@@ -113,7 +113,7 @@ const manageNav = [
 const pageTitles: Record<string, string> = {
   "/": "Dashboard",
   "/tickets": "Tickets",
-  "/feedbacks": "Feedbacks",
+  "/feedbacks": "Feedback",
   "/users": "Users",
   "/apps": "Applications",
   "/announcements": "Announcements",
@@ -163,6 +163,18 @@ function Layout() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [fetchCounts]);
 
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || t.closest("input, textarea, select, [contenteditable]")) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   const toggleCollapsed = useCallback(() => {
     setCollapsed((prev) => {
       const next = !prev;
@@ -204,10 +216,10 @@ function Layout() {
     const crumbs: { label: string; to?: string }[] = [];
     if (parts[0] === "tickets") {
       crumbs.push({ label: "Tickets", to: "/tickets" });
-      if (parts[1]) crumbs.push({ label: `#${parts[1].slice(0, 8)}` });
+      if (parts[1]) crumbs.push({ label: "Details" });
     } else if (parts[0] === "feedbacks") {
-      crumbs.push({ label: "Feedbacks", to: "/feedbacks" });
-      if (parts[1]) crumbs.push({ label: `#${parts[1].slice(0, 8)}` });
+      crumbs.push({ label: "Feedback", to: "/feedbacks" });
+      if (parts[1]) crumbs.push({ label: "Details" });
     } else {
       const title = pageTitles[`/${parts[0]}`] || parts[0];
       crumbs.push({ label: title });
@@ -217,130 +229,98 @@ function Layout() {
 
   const breadcrumbs = getBreadcrumb();
 
-  const sidebarW = collapsed ? "w-[68px]" : "w-[250px]";
+  const sidebarW = collapsed ? "w-[64px]" : "w-[232px]";
 
   const renderNavItem = (item: typeof mainNav[0] & { badgeKey?: keyof NavCounts; badgeColor?: string }) => {
     const active = isActive(item.to);
     const count = item.badgeKey ? counts[item.badgeKey] : 0;
     return (
       <Link key={item.to} to={item.to} title={collapsed ? item.label : undefined}
+        aria-current={active ? "page" : undefined}
         onClick={() => setMobileOpen(false)}
         onMouseEnter={() => prefetchPage(item.to)}
         onFocus={() => prefetchPage(item.to)}
-        className={`group flex items-center gap-3 rounded-xl transition-all duration-150 ${
-          collapsed ? "justify-center px-0 py-2.5 mx-auto w-11 h-11" : "px-3 py-2"
+        className={`relative flex items-center gap-2.5 rounded-lg border transition-colors ${
+          collapsed ? "justify-center w-10 h-10 mx-auto" : "px-2.5 h-9"
         } ${
           active
-            ? "bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-600/20"
-            : "text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+            ? "bg-white border-gray-200 text-gray-900"
+            : "border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-100"
         }`}>
-        <span className="flex-shrink-0">{item.icon}</span>
+        <span className={`flex-shrink-0 [&>svg]:w-[18px] [&>svg]:h-[18px] ${active ? "text-pine-600" : "text-gray-400"}`}>{item.icon}</span>
         {!collapsed && (
           <>
-            <span className={`text-[13px] flex-1 ${active ? "font-semibold" : "font-medium"}`}>{item.label}</span>
+            <span className={`text-[13.5px] flex-1 ${active ? "font-semibold" : "font-medium"}`}>{item.label}</span>
             {count > 0 && (
-              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ${
-                active ? "bg-white/25 text-white" : `${item.badgeColor || "bg-gray-200"} text-white`
-              }`}>
-                {count > 999 ? "999+" : count}
-              </span>
+              <span className="text-[12px] tabular-nums text-gray-500">{count > 999 ? "999+" : count}</span>
             )}
           </>
         )}
         {collapsed && count > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-white" />
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-pine-500" />
         )}
       </Link>
     );
   };
 
+  const sectionLabel = (label: string) =>
+    collapsed
+      ? <div className="my-3 mx-3 border-t border-gray-200" />
+      : <p className="mt-6 mb-1.5 px-2.5 text-[12px] font-medium text-gray-400">{label}</p>;
+
   const sidebarContent = (
     <>
-      {/* Logo */}
-      <div className={`h-16 flex items-center border-b border-gray-100 flex-shrink-0 ${collapsed ? "justify-center px-0" : "px-5"}`}>
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-600/20">
-          <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
-            <path d="M4 13V12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12V13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <rect x="2" y="13" width="4" height="6" rx="1.5" fill="currentColor" opacity="0.3" stroke="currentColor" strokeWidth="1.2" />
-            <rect x="18" y="13" width="4" height="6" rx="1.5" fill="currentColor" opacity="0.3" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M20 19V19.5C20 20.88 18.88 22 17.5 22H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <rect x="11" y="21" width="3" height="2" rx="1" fill="currentColor" />
-          </svg>
-        </div>
+      {/* Wordmark */}
+      <div className={`h-14 flex items-center flex-shrink-0 ${collapsed ? "justify-center" : "px-4"}`}>
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="w-7 h-7 rounded-lg bg-pine-700 flex items-center justify-center flex-shrink-0">
+            <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="M5 13v-1a7 7 0 0114 0v1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              <rect x="3" y="13" width="4" height="6" rx="1.5" fill="currentColor" />
+              <rect x="17" y="13" width="4" height="6" rx="1.5" fill="currentColor" />
+            </svg>
+          </span>
+          {!collapsed && <span className="text-[15px] font-semibold tracking-[-0.01em] text-gray-900">SupportDesk</span>}
+        </Link>
         {!collapsed && (
-          <div className="ml-3">
-            <h1 className="text-[15px] font-bold text-gray-900 leading-tight">SupportDesk</h1>
-            <p className="text-[10px] text-gray-400 font-medium tracking-wide">ADMIN PANEL</p>
-          </div>
+          <button onClick={toggleCollapsed} title="Collapse sidebar" aria-label="Collapse sidebar"
+            className="hidden lg:flex ml-auto w-7 h-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-200/60 hover:text-gray-700">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M9.5 4.5v15" /></svg>
+          </button>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className={`flex-1 py-4 ${collapsed ? "px-2" : "px-3"} overflow-y-auto`}>
-        {/* Main */}
-        <div className="space-y-1">
-          {mainNav.map(renderNavItem)}
-        </div>
-
-        {/* Support section */}
-        {!collapsed && (
-          <div className="mt-6 mb-2 px-3">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Support</p>
-          </div>
-        )}
-        {collapsed && <div className="my-3 mx-2 border-t border-gray-100" />}
-        <div className="space-y-1">
-          {supportNav.map(renderNavItem)}
-        </div>
-
-        {/* Manage section */}
-        {!collapsed && (
-          <div className="mt-6 mb-2 px-3">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Manage</p>
-          </div>
-        )}
-        {collapsed && <div className="my-3 mx-2 border-t border-gray-100" />}
-        <div className="space-y-1">
-          {manageNav.map(renderNavItem)}
-        </div>
+      <nav className={`flex-1 pt-2 pb-4 ${collapsed ? "px-2" : "px-3"} overflow-y-auto`} aria-label="Main">
+        <div className="space-y-0.5">{mainNav.map(renderNavItem)}</div>
+        {sectionLabel("Support")}
+        <div className="space-y-0.5">{supportNav.map(renderNavItem)}</div>
+        {sectionLabel("Manage")}
+        <div className="space-y-0.5">{manageNav.map(renderNavItem)}</div>
       </nav>
 
-      {/* Collapse toggle */}
-      <button onClick={toggleCollapsed}
-        className="mx-auto mb-2 w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
-        <svg className={`w-4 h-4 transition-transform duration-300 ${collapsed ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-        </svg>
-      </button>
-
-      {/* User section */}
-      <div className={`border-t border-gray-100 flex-shrink-0 ${collapsed ? "p-2" : "p-3"}`}>
+      {/* Account */}
+      <div className={`flex-shrink-0 ${collapsed ? "p-2 flex flex-col items-center gap-1" : "p-3"}`}>
         {collapsed ? (
-          <div className="flex flex-col items-center gap-2">
-            <Link to="/settings" title={user.name}>
-              <Avatar name={user.name || "Admin"} avatarUrl={user.avatarUrl} size={32} />
-            </Link>
-            <button onClick={logout} title="Sign out"
-              className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-              </svg>
+          <>
+            <Link to="/settings" title={user.name}><Avatar name={user.name || "Admin"} avatarUrl={user.avatarUrl} size={30} /></Link>
+            <button onClick={toggleCollapsed} title="Expand sidebar" aria-label="Expand sidebar"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700">
+              <svg className="w-4 h-4 rotate-180" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
             </button>
-          </div>
+          </>
         ) : (
-          <div className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-gray-50 transition-colors">
-            <Link to="/settings">
-              <Avatar name={user.name || "Admin"} avatarUrl={user.avatarUrl} size={36} />
+          <div className="flex items-center gap-2.5 px-1.5 py-1.5">
+            <Link to="/settings" className="flex items-center gap-2.5 flex-1 min-w-0 rounded-lg">
+              <Avatar name={user.name || "Admin"} avatarUrl={user.avatarUrl} size={30} />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-gray-900 truncate">{user.name || "Admin"}</span>
+                <span className="block text-[12px] text-gray-500 truncate">{user.role === "super_admin" ? "Super admin" : "Admin"}</span>
+              </span>
             </Link>
-            <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-semibold text-gray-900 truncate">{user.name || "Admin"}</p>
-              <p className="text-[11px] text-gray-400 truncate">{user.role === "super_admin" ? "Super Admin" : "Admin"}</p>
-            </div>
-            <button onClick={logout} title="Sign out"
-              className="p-1.5 rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-500 transition-colors">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-              </svg>
+            <button onClick={logout} title="Sign out" aria-label="Sign out"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" /></svg>
             </button>
           </div>
         )}
@@ -349,119 +329,65 @@ function Layout() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#f5f6fa]">
-      {/* Mobile overlay */}
+    <div className="min-h-screen bg-gray-100">
       {mobileOpen && (
-        <div className="fixed inset-0 bg-black/30 z-40 lg:hidden" onClick={() => setMobileOpen(false)} />
+        <div className="fixed inset-0 bg-gray-950/30 z-40 lg:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
-      {/* Sidebar - Desktop */}
-      <aside className={`${sidebarW} bg-white border-r border-gray-200/80 hidden lg:flex flex-col fixed h-full z-30 transition-all duration-300`}>
+      {/* Sidebar sits on the desk; the page is a sheet laid on top of it. */}
+      <aside className={`${sidebarW} hidden lg:flex flex-col fixed inset-y-0 left-0 z-30 transition-[width] duration-200`}>
         {sidebarContent}
       </aside>
-
-      {/* Sidebar - Mobile */}
-      <aside className={`w-[250px] bg-white border-r border-gray-200/80 flex flex-col fixed h-full z-50 transition-transform duration-300 lg:hidden ${
-        mobileOpen ? "translate-x-0" : "-translate-x-full"
+      <aside className={`w-[248px] bg-gray-100 flex flex-col fixed inset-y-0 left-0 z-50 transition-transform duration-200 lg:hidden ${
+        mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
       }`}>
         {sidebarContent}
       </aside>
 
-      {/* Main area */}
-      <div className={`flex-1 flex flex-col transition-all duration-300 ${collapsed ? "lg:ml-[68px]" : "lg:ml-[250px]"}`}>
-        {/* Top bar */}
-        <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-200/60 h-16 flex items-center">
-          <div className="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8">
-            {/* Left: mobile menu + breadcrumb */}
-            <div className="flex items-center gap-3 flex-1 min-w-0">
-              {/* Mobile hamburger */}
-              <button onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                </svg>
-              </button>
+      <div className={`min-h-screen lg:py-2 lg:pr-2 transition-[padding] duration-200 ${collapsed ? "lg:pl-[64px]" : "lg:pl-[232px]"}`}>
+        <div className="min-h-screen lg:min-h-[calc(100vh-16px)] bg-white lg:border lg:border-gray-200 lg:rounded-2xl flex flex-col">
+          <header className="sticky top-0 lg:top-2 z-20 h-14 flex items-center gap-3 px-4 sm:px-6 border-b border-gray-200 bg-white/90 backdrop-blur lg:rounded-t-2xl">
+            <button onClick={() => setMobileOpen(true)} aria-label="Open menu"
+              className="lg:hidden p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+            </button>
 
-              {/* Breadcrumb */}
-              <div className="hidden sm:flex items-center gap-1.5 text-sm min-w-0">
-                <Link to="/" className="text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                  </svg>
-                </Link>
-                {breadcrumbs?.map((crumb, i) => (
-                  <span key={i} className="flex items-center gap-1.5 min-w-0">
-                    <svg className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                    </svg>
-                    {crumb.to ? (
-                      <Link to={crumb.to} className="text-gray-500 hover:text-gray-700 font-medium transition-colors truncate">{crumb.label}</Link>
-                    ) : (
-                      <span className="text-gray-900 font-semibold truncate">{crumb.label}</span>
-                    )}
-                  </span>
-                ))}
-              </div>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13.5px] min-w-0 flex-1">
+              {breadcrumbs ? breadcrumbs.map((crumb, i) => (
+                <span key={i} className="flex items-center gap-1.5 min-w-0">
+                  {i > 0 && <span className="text-gray-300">/</span>}
+                  {crumb.to ? (
+                    <Link to={crumb.to} className="text-gray-500 hover:text-gray-900 truncate">{crumb.label}</Link>
+                  ) : (
+                    <span className="text-gray-900 font-medium truncate">{crumb.label}</span>
+                  )}
+                </span>
+              )) : <span className="text-gray-900 font-medium">Dashboard</span>}
+            </nav>
 
-              {/* Mobile title */}
-              <span className="sm:hidden text-sm font-semibold text-gray-900 truncate">
-                {pageTitles[`/${location.pathname.split("/")[1]}`] || "SupportDesk"}
-              </span>
+            <div className="hidden md:block relative w-72">
+              <svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input ref={searchRef} type="search" placeholder="Search tickets" aria-label="Search tickets"
+                value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+                onKeyDown={handleSearch}
+                className="w-full h-8 rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-8 text-[13px] text-gray-900 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-pine-400" />
+              {!searchFocused && !searchQuery && (
+                <kbd className="absolute right-2 top-1/2 -translate-y-1/2 hidden lg:inline-flex px-1.5 rounded border border-gray-200 text-[11px] text-gray-400">/</kbd>
+              )}
             </div>
 
-            {/* Center: Search */}
-            <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
-              <div className={`relative w-full transition-all ${searchFocused ? "scale-[1.02]" : ""}`}>
-                <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-                <input type="text" placeholder="Search tickets, feedbacks, users..."
-                  value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
-                  onKeyDown={handleSearch}
-                  className={`w-full border rounded-xl pl-10 pr-4 py-2 text-sm text-gray-700 placeholder-gray-400 focus:outline-none transition-all ${
-                    searchFocused
-                      ? "bg-white border-blue-300 ring-2 ring-blue-500/20 shadow-sm"
-                      : "bg-gray-50 border-gray-200 hover:border-gray-300"
-                  }`} />
-                {!searchFocused && !searchQuery && (
-                  <kbd className="absolute right-3 top-1/2 -translate-y-1/2 hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-gray-200 bg-gray-50 text-[10px] text-gray-400 font-mono">
-                    /
-                  </kbd>
-                )}
-              </div>
-            </div>
+            <NotificationDropdown />
+          </header>
 
-            {/* Right: actions */}
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {/* Mobile search toggle */}
-              <button className="md:hidden p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-              </button>
-
-              <NotificationDropdown />
-
-              <div className="w-px h-8 bg-gray-200 hidden sm:block" />
-
-              <Link to="/settings" className="flex items-center gap-2.5 hover:bg-gray-50 rounded-xl px-2 py-1.5 transition-colors">
-                <Avatar name={user.name || "Admin"} avatarUrl={user.avatarUrl} size={32} />
-                <div className="hidden sm:block">
-                  <p className="text-sm font-medium text-gray-700 leading-tight">{user.name || "Admin"}</p>
-                  <p className="text-[11px] text-gray-400 leading-tight">{user.role === "super_admin" ? "Super Admin" : "Admin"}</p>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </header>
-
-        {/* Page content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <Suspense fallback={<PageFallback />}>
-            <Outlet />
-          </Suspense>
-        </main>
+          <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+            <Suspense fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
+          </main>
+        </div>
       </div>
     </div>
   );

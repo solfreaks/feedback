@@ -24,8 +24,8 @@ type Announcement = {
 
 const inputCls =
   "w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 " +
-  "placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 " +
-  "focus:bg-white focus:border-blue-300 transition-all";
+  "placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pine-500/20 " +
+  "focus:bg-white focus:border-pine-300 transition-all";
 
 function relTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -44,7 +44,7 @@ function AppIcon({ app, size = 32 }: { app: Announcement["app"] | App | null | u
   const letter = a?.name?.charAt(0)?.toUpperCase() || "?";
   return (
     <div
-      className="rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 text-white flex items-center justify-center font-semibold"
+      className="rounded-lg bg-gradient-to-br from-pine-500 to-dusk-600 text-white flex items-center justify-center font-semibold"
       style={{ width: size, height: size, fontSize: size * 0.45 }}
     >
       {letter}
@@ -184,30 +184,24 @@ export default function Announcements() {
   return (
     <div className="max-w-6xl">
       {/* Page header */}
-      <div className="mb-5 flex items-start justify-between gap-4 flex-wrap animate-fade-in-up">
+      <div className="mb-5 flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold text-violet-600 uppercase tracking-widest mb-1.5">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535" />
-            </svg>
-            Broadcasts
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Announcements</h1>
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-gray-900">Announcements</h1>
           <p className="text-sm text-gray-500 mt-1 max-w-xl">
-            Push a message to every device running one of your apps. Delivered in-app and via FCM topic so even users with the app closed see it.
+            Send a message to everyone using one of your apps. It shows in the app and as a push notification, so people see it even when the app is closed.
           </p>
         </div>
 
         {/* Stat strip */}
         <div className="flex gap-2">
-          <StatCard label="Total" value={items.length} tint="from-violet-50 to-violet-50/50" dotClass="bg-violet-500" />
-          <StatCard label="7 days" value={sentLast7Days} tint="from-blue-50 to-blue-50/50" dotClass="bg-blue-500" />
-          <StatCard label="30 days" value={sentLast30Days} tint="from-emerald-50 to-emerald-50/50" dotClass="bg-emerald-500" />
+          <StatCard label="Total" value={items.length} tint="from-dusk-50 to-dusk-50/50" dotClass="bg-dusk-500" />
+          <StatCard label="7 days" value={sentLast7Days} tint="from-pine-50 to-pine-50/50" dotClass="bg-pine-500" />
+          <StatCard label="30 days" value={sentLast30Days} tint="from-pine-50 to-pine-50/50" dotClass="bg-pine-500" />
         </div>
       </div>
 
       {/* Composer + live preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 mb-6 animate-fade-in-up [animation-delay:60ms]">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 mb-6 [animation-delay:60ms]">
         <section className="relative overflow-hidden bg-white rounded-xl border border-gray-200 p-5">
           {/* Soft violet corner wash */}
           <div
@@ -217,7 +211,7 @@ export default function Announcements() {
           />
           <div className="relative">
             <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-violet-100 text-violet-600">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-dusk-100 text-dusk-600">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
@@ -230,7 +224,7 @@ export default function Announcements() {
               <div className="rounded-lg border border-dashed border-gray-200 p-6 text-center">
                 <p className="text-sm text-gray-500">
                   You don't have any apps yet.{" "}
-                  <Link to="/apps" className="text-blue-600 hover:text-blue-700 font-medium">Create one →</Link>
+                  <Link to="/apps" className="text-pine-600 hover:text-pine-700 font-medium">Create one →</Link>
                 </p>
               </div>
             ) : (
@@ -247,8 +241,8 @@ export default function Announcements() {
                           onClick={() => setComposeAppId(a.id)}
                           className={`inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full text-xs font-medium border transition-all active:scale-95 ${
                             picked
-                              ? "bg-violet-600 text-white border-violet-600 shadow-sm"
-                              : "bg-white text-gray-700 border-gray-300 hover:border-violet-400 hover:bg-violet-50"
+                              ? "bg-dusk-600 text-white border-dusk-600 shadow-sm"
+                              : "bg-white text-gray-700 border-gray-300 hover:border-dusk-400 hover:bg-dusk-50"
                           }`}
                         >
                           <AppIcon app={a} size={18} />
@@ -260,7 +254,7 @@ export default function Announcements() {
                       <select
                         value={apps.slice(0, 8).some((a) => a.id === composeAppId) ? "" : composeAppId}
                         onChange={(e) => setComposeAppId(e.target.value)}
-                        className="px-2 py-1 text-xs border border-gray-300 rounded-full bg-white text-gray-700 hover:border-violet-400"
+                        className="px-2 py-1 text-xs border border-gray-300 rounded-full bg-white text-gray-700 hover:border-dusk-400"
                       >
                         <option value="">More…</option>
                         {apps.slice(8).map((a) => (
@@ -274,7 +268,7 @@ export default function Announcements() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-medium text-gray-600">Title</label>
-                    <span className={`text-[11px] tabular-nums ${title.length > 70 ? "text-amber-600" : "text-gray-400"}`}>
+                    <span className={`text-[11px] tabular-nums ${title.length > 70 ? "text-ochre-600" : "text-gray-400"}`}>
                       {title.length}/80
                     </span>
                   </div>
@@ -291,7 +285,7 @@ export default function Announcements() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-medium text-gray-600">Body</label>
-                    <span className={`text-[11px] tabular-nums ${body.length > 220 ? "text-amber-600" : "text-gray-400"}`}>
+                    <span className={`text-[11px] tabular-nums ${body.length > 220 ? "text-ochre-600" : "text-gray-400"}`}>
                       {body.length}/240
                     </span>
                   </div>
@@ -328,7 +322,7 @@ export default function Announcements() {
                         key={p}
                         type="button"
                         onClick={() => setLink(p)}
-                        className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-50 hover:text-blue-700 font-mono transition-colors"
+                        className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 hover:bg-pine-50 hover:text-pine-700 font-mono transition-colors"
                       >
                         {p}
                       </button>
@@ -345,14 +339,14 @@ export default function Announcements() {
                   </div>
                   <div className="flex items-center gap-3">
                     {result && (
-                      <span className={`text-xs ${result.ok ? "text-emerald-600" : "text-red-600"}`}>
+                      <span className={`text-xs ${result.ok ? "text-pine-600" : "text-brick-600"}`}>
                         {result.msg}
                       </span>
                     )}
                     <button
                       onClick={send}
                       disabled={sending || !composeAppId || !title.trim() || !body.trim()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50 transition-all active:scale-95 shadow-sm hover:shadow"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-dusk-600 text-white hover:bg-dusk-700 disabled:opacity-50 transition-all active:scale-95 shadow-sm hover:shadow"
                     >
                       {sending ? (
                         <>
@@ -377,7 +371,7 @@ export default function Announcements() {
 
         {/* Live phone preview */}
         <aside className="lg:sticky lg:top-6 self-start">
-          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 text-center">Live preview</div>
+          <div className="text-[12px] font-semibold text-gray-400 mb-2 text-center">Live preview</div>
           <div className="relative mx-auto w-[260px] rounded-[32px] bg-gray-900 p-3 shadow-xl">
             <div className="absolute top-3 left-1/2 -translate-x-1/2 w-16 h-1 rounded-full bg-gray-700" />
             <div className="rounded-[24px] bg-gradient-to-b from-slate-100 to-slate-200 pt-7 pb-4 px-3 min-h-[340px]">
@@ -405,7 +399,7 @@ export default function Announcements() {
                       {body || "Your body text will show up in the notification shade and in the in-app feed."}
                     </div>
                     {link && (
-                      <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded font-mono truncate max-w-full">
+                      <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-pine-600 bg-pine-50 px-1.5 py-0.5 rounded font-mono truncate max-w-full">
                         <svg className="w-2.5 h-2.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757" />
                         </svg>
@@ -426,7 +420,7 @@ export default function Announcements() {
       </div>
 
       {/* Toolbar */}
-      <section className="bg-white rounded-xl border border-gray-200 p-5 animate-fade-in-up [animation-delay:120ms]">
+      <section className="bg-white rounded-xl border border-gray-200 p-5 [animation-delay:120ms]">
         <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
           <h2 className="text-sm font-semibold text-gray-900">
             History <span className="text-gray-400 font-normal">· {filtered.length}{filterAppId || search ? ` of ${items.length}` : ""}</span>
@@ -440,7 +434,7 @@ export default function Announcements() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search title, body, or app…"
-              className="w-full pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-300"
+              className="w-full pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:bg-white focus:border-pine-300"
             />
           </div>
         </div>
@@ -484,8 +478,8 @@ export default function Announcements() {
               style={{ background: "radial-gradient(circle at 50% 0%, rgba(124,58,237,0.08), transparent 60%)" }}
             />
             <div className="relative">
-              <div className="mx-auto w-14 h-14 rounded-full bg-violet-100 flex items-center justify-center mb-3">
-                <svg className="w-7 h-7 text-violet-500" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+              <div className="mx-auto w-14 h-14 rounded-full bg-dusk-100 flex items-center justify-center mb-3">
+                <svg className="w-7 h-7 text-dusk-500" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535" />
                 </svg>
               </div>
@@ -500,7 +494,7 @@ export default function Announcements() {
               {(filterAppId || search) && items.length > 0 && (
                 <button
                   onClick={() => { setFilterAppId(""); setSearch(""); }}
-                  className="mt-3 text-xs text-violet-600 hover:text-violet-700 font-medium"
+                  className="mt-3 text-xs text-dusk-600 hover:text-dusk-700 font-medium"
                 >
                   Clear filters
                 </button>
@@ -511,17 +505,17 @@ export default function Announcements() {
           <div className="space-y-5">
             {grouped.map((bucket) => (
               <div key={bucket.label}>
-                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">
+                <div className="text-[12px] font-semibold text-gray-400 mb-2">
                   {bucket.label}
                 </div>
                 <div className="relative">
                   {/* Vertical rail */}
-                  <div className="absolute left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-violet-200 via-gray-200 to-transparent" />
+                  <div className="absolute left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-dusk-200 via-gray-200 to-transparent" />
                   <ul className="space-y-3">
                     {bucket.items.map((a) => (
                       <li key={a.id} className="relative pl-10 group">
-                        <span className="absolute left-2 top-2 w-3 h-3 rounded-full bg-white border-2 border-violet-500 shadow-sm group-hover:scale-110 transition-transform" />
-                        <div className="rounded-lg border border-gray-100 p-3 hover:border-violet-200 hover:bg-violet-50/30 transition-colors">
+                        <span className="absolute left-2 top-2 w-3 h-3 rounded-full bg-white border-2 border-dusk-500 shadow-sm group-hover:scale-110 transition-transform" />
+                        <div className="rounded-lg border border-gray-100 p-3 hover:border-dusk-200 hover:bg-dusk-50/30 transition-colors">
                           <div className="flex items-start gap-3">
                             <Link to={`/apps/${a.appId}?tab=announcements`} className="flex-shrink-0">
                               <AppIcon app={a.app} size={36} />
@@ -546,7 +540,7 @@ export default function Announcements() {
                               </div>
                               <p className="text-sm text-gray-600 mt-1 break-words whitespace-pre-wrap leading-relaxed">{a.body}</p>
                               {a.link && (
-                                <div className="mt-2 inline-flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded font-mono break-all">
+                                <div className="mt-2 inline-flex items-center gap-1 text-xs text-pine-600 bg-pine-50 px-2 py-0.5 rounded font-mono break-all">
                                   <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757" />
                                   </svg>
@@ -556,7 +550,7 @@ export default function Announcements() {
                             </div>
                             <button
                               onClick={() => setConfirmDelete(a)}
-                              className="flex-shrink-0 p-1.5 rounded-md text-gray-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
+                              className="flex-shrink-0 p-1.5 rounded-md text-gray-300 hover:text-brick-600 hover:bg-brick-50 opacity-0 group-hover:opacity-100 transition-all"
                               title="Delete"
                               aria-label="Delete announcement"
                             >
@@ -593,7 +587,7 @@ export default function Announcements() {
               </button>
               <button
                 onClick={doDelete}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700"
+                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-brick-600 text-white hover:bg-brick-700"
               >
                 Delete
               </button>
@@ -612,7 +606,7 @@ function StatCard({ label, value, tint, dotClass }: { label: string; value: numb
         <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
         {label}
       </div>
-      <div className="text-xl font-bold text-gray-900 tabular-nums leading-tight">{value}</div>
+      <div className="text-xl font-semibold text-gray-900 tabular-nums leading-tight">{value}</div>
     </div>
   );
 }
@@ -624,8 +618,8 @@ function FilterPill({ active, onClick, label, count, icon }: { active: boolean; 
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs font-medium border transition-all active:scale-95 ${
         active
-          ? "bg-violet-600 text-white border-violet-600 shadow-sm"
-          : "bg-white text-gray-700 border-gray-200 hover:border-violet-300 hover:bg-violet-50"
+          ? "bg-dusk-600 text-white border-dusk-600 shadow-sm"
+          : "bg-white text-gray-700 border-gray-200 hover:border-dusk-300 hover:bg-dusk-50"
       }`}
     >
       {icon ?? <span className={`w-4 h-4 rounded-full ${active ? "bg-white/30" : "bg-gray-200"}`} />}

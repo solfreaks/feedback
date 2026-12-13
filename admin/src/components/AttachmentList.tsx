@@ -167,7 +167,7 @@ export default function AttachmentList({ attachments, compact = false }: {
               key={a.id}
               type="button"
               onClick={() => setOpenIndex(i)}
-              className={`group relative ${thumbSize} overflow-hidden rounded-lg border border-gray-200 bg-gray-100 hover:border-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors`}
+              className={`group relative ${thumbSize} overflow-hidden rounded-lg border border-gray-200 bg-gray-100 hover:border-pine-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-500 transition-colors`}
               title={displayFileName(a.fileName)}
               aria-label={`Preview ${displayFileName(a.fileName)}`}
             >
@@ -193,11 +193,11 @@ export default function AttachmentList({ attachments, compact = false }: {
               href={fileHref(a)}
               download={displayFileName(a.fileName)}
               title={a.fileName}
-              className={`inline-flex max-w-full items-center gap-2 rounded-lg bg-blue-50 border border-blue-100 hover:bg-blue-100 transition-colors ${compact ? "px-2.5 py-1 text-xs" : "px-3 py-2 text-sm"}`}
+              className={`inline-flex max-w-full items-center gap-2 rounded-lg bg-pine-50 border border-pine-100 hover:bg-pine-100 transition-colors ${compact ? "px-2.5 py-1 text-xs" : "px-3 py-2 text-sm"}`}
             >
-              <PaperclipIcon className={compact ? "w-3 h-3 text-blue-500 flex-shrink-0" : "w-4 h-4 text-blue-500 flex-shrink-0"} />
-              <span className="truncate font-medium text-blue-700">{displayFileName(a.fileName)}</span>
-              <span className="flex-shrink-0 text-xs text-blue-400">{formatFileSize(a.fileSize)}</span>
+              <PaperclipIcon className={compact ? "w-3 h-3 text-pine-500 flex-shrink-0" : "w-4 h-4 text-pine-500 flex-shrink-0"} />
+              <span className="truncate font-medium text-pine-700">{displayFileName(a.fileName)}</span>
+              <span className="flex-shrink-0 text-xs text-pine-400">{formatFileSize(a.fileSize)}</span>
             </a>
           ))}
         </div>

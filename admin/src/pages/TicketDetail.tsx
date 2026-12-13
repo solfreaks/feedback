@@ -6,20 +6,8 @@ import { ticketSla } from "../utils/sla";
 import { formatDuration } from "../utils/time";
 import Avatar from "../components/Avatar";
 import AttachmentList from "../components/AttachmentList";
+import { StatusMark, PriorityMark } from "../components/ui";
 import { LANGUAGE_OPTIONS, detectLanguage, QUICK_REPLY_TRANSLATIONS, TICKET_REPLY_TRANSLATIONS } from "../utils/translations";
-
-const priorityConfig: Record<string, { bg: string; dot: string; label: string }> = {
-  critical: { bg: "bg-red-100 text-red-700 ring-1 ring-red-200", dot: "bg-red-500", label: "Critical" },
-  high: { bg: "bg-orange-100 text-orange-700 ring-1 ring-orange-200", dot: "bg-orange-500", label: "High" },
-  medium: { bg: "bg-amber-100 text-amber-700 ring-1 ring-amber-200", dot: "bg-amber-500", label: "Medium" },
-  low: { bg: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200", dot: "bg-emerald-500", label: "Low" },
-};
-const statusConfig: Record<string, { bg: string; dot: string; label: string }> = {
-  open: { bg: "bg-blue-100 text-blue-700 ring-1 ring-blue-200", dot: "bg-blue-500", label: "Open" },
-  in_progress: { bg: "bg-violet-100 text-violet-700 ring-1 ring-violet-200", dot: "bg-violet-500", label: "In Progress" },
-  resolved: { bg: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200", dot: "bg-emerald-500", label: "Resolved" },
-  closed: { bg: "bg-gray-100 text-gray-600 ring-1 ring-gray-200", dot: "bg-gray-400", label: "Closed" },
-};
 
 const ticketQuickReplies = [
   { label: "Acknowledged", body: "Thank you for reporting this issue. We've received your ticket and our team is looking into it. We'll update you as soon as we have more information.", icon: "eye" },
@@ -283,68 +271,31 @@ export default function TicketDetail() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pine-600" />
       </div>
     );
   }
-  if (!ticket) return <div className="p-8 text-center text-red-500">Ticket not found</div>;
+  if (!ticket) return <div className="p-8 text-center text-brick-500">Ticket not found</div>;
 
   const sla = ticketSla(ticket);
   const slaBreach = sla.kind === "overdue";
-  const sc = statusConfig[ticket.status] || statusConfig.open;
-  const pc = priorityConfig[ticket.priority] || priorityConfig.medium;
 
   return (
     <div>
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-gray-400 mb-5">
-        <Link to="/tickets" className="hover:text-gray-600 transition-colors flex items-center gap-1">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Tickets
-        </Link>
-        <span>/</span>
-        <span className="text-gray-700 font-medium truncate max-w-md">{ticket.title}</span>
-      </div>
-
       {/* Header card */}
       <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
         <div className="flex items-start gap-4">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 flex-wrap mb-2">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${sc.bg}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
-                {sc.label}
-              </span>
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${pc.bg}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${pc.dot}`} />
-                {pc.label}
-              </span>
-              {ticket.category && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 ring-1 ring-gray-200">
-                  {ticket.category}
-                </span>
-              )}
-              {slaBreach && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 ring-1 ring-red-200">
-                  <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
-                  SLA BREACHED
-                </span>
-              )}
-              {sla.kind === "due" && (
-                <span className={`px-2.5 py-1 rounded-full text-xs font-medium ring-1 ${sla.urgent ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-sky-50 text-sky-700 ring-sky-200"}`}>
-                  {sla.left} left
-                </span>
-              )}
-              {sla.kind === "met" && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">SLA met</span>
-              )}
-              {sla.kind === "missed" && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 ring-1 ring-red-200">SLA missed by {sla.by}</span>
-              )}
+            <div className="flex items-center gap-x-5 gap-y-2 flex-wrap mb-2.5 text-[13px]">
+              <StatusMark status={ticket.status} />
+              <PriorityMark priority={ticket.priority} />
+              {ticket.category && <span className="text-gray-500">{ticket.category}</span>}
+              {slaBreach && <span className="font-medium text-brick-600">SLA overdue {sla.kind === "overdue" ? sla.by : ""}</span>}
+              {sla.kind === "due" && <span className={sla.urgent ? "font-medium text-ochre-700" : "text-gray-500"}>{sla.left} left on SLA</span>}
+              {sla.kind === "met" && <span className="text-gray-500">SLA met</span>}
+              {sla.kind === "missed" && <span className="text-brick-600">SLA missed by {sla.by}</span>}
             </div>
-            <h1 className="text-xl font-bold text-gray-900 mb-3">{ticket.title}</h1>
+            <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-gray-900 mb-3">{ticket.title}</h1>
             <div className="flex items-center gap-4 text-sm text-gray-500">
               <div className="flex items-center gap-2">
                 <Avatar name={ticket.user.name} avatarUrl={ticket.user.avatarUrl} size={24} />
@@ -369,10 +320,10 @@ export default function TicketDetail() {
           {translatedDescription && (
             <div className="mt-3 pt-3 border-t border-gray-200">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <svg className="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 text-pine-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
                 </svg>
-                <span className="text-[10px] font-semibold text-blue-600 uppercase tracking-wide">Translated to English</span>
+                <span className="text-[12px] font-semibold text-pine-600">Translated to English</span>
               </div>
               <p className="text-gray-700 whitespace-pre-wrap text-sm leading-relaxed">{translatedDescription}</p>
             </div>
@@ -388,10 +339,10 @@ export default function TicketDetail() {
                 } catch { /* silent */ } finally { setTranslating(false); }
               }}
               disabled={translating}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-pine-600 hover:text-pine-700 disabled:opacity-50 transition-colors"
             >
               {translating ? (
-                <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-blue-600" />
+                <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-pine-600" />
               ) : (
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
@@ -413,14 +364,14 @@ export default function TicketDetail() {
           <AttachmentList attachments={ticket.attachments?.filter((a) => !a.commentId) ?? []} />
           <div className="flex flex-wrap items-center gap-2">
             <label className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed cursor-pointer transition-colors ${
-              uploading ? "border-blue-300 bg-blue-50" : "border-gray-300 hover:border-blue-400 hover:bg-blue-50"
+              uploading ? "border-pine-300 bg-pine-50" : "border-gray-300 hover:border-pine-400 hover:bg-pine-50"
             }`}>
               <input type="file" className="hidden" disabled={uploading}
                 onChange={(e) => { if (e.target.files?.[0]) uploadFile(e.target.files[0]); e.target.value = ""; }} />
               {uploading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600" />
-                  <span className="text-sm text-blue-600 font-medium">Uploading...</span>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-pine-600" />
+                  <span className="text-sm text-pine-600 font-medium">Uploading...</span>
                 </>
               ) : (
                 <>
@@ -444,7 +395,7 @@ export default function TicketDetail() {
               <button onClick={() => setActiveTab("comments")}
                 className={`flex-1 px-5 py-3 text-sm font-medium transition-colors relative ${
                   activeTab === "comments"
-                    ? "text-blue-600"
+                    ? "text-pine-600"
                     : "text-gray-500 hover:text-gray-700"
                 }`}>
                 <span className="flex items-center justify-center gap-2">
@@ -456,12 +407,12 @@ export default function TicketDetail() {
                     <span className="bg-gray-100 text-gray-600 text-[11px] font-semibold px-1.5 py-0.5 rounded-full">{ticket.comments.length}</span>
                   )}
                 </span>
-                {activeTab === "comments" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />}
+                {activeTab === "comments" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-pine-600" />}
               </button>
               <button onClick={() => setActiveTab("history")}
                 className={`flex-1 px-5 py-3 text-sm font-medium transition-colors relative ${
                   activeTab === "history"
-                    ? "text-blue-600"
+                    ? "text-pine-600"
                     : "text-gray-500 hover:text-gray-700"
                 }`}>
                 <span className="flex items-center justify-center gap-2">
@@ -473,7 +424,7 @@ export default function TicketDetail() {
                     <span className="bg-gray-100 text-gray-600 text-[11px] font-semibold px-1.5 py-0.5 rounded-full">{ticket.history.length}</span>
                   )}
                 </span>
-                {activeTab === "history" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />}
+                {activeTab === "history" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-pine-600" />}
               </button>
             </div>
 
@@ -487,7 +438,7 @@ export default function TicketDetail() {
                         <div key={c.id} className={`flex gap-3 group/comment ${i > 0 ? "pt-4" : ""}`}>
                           <div className="flex flex-col items-center flex-shrink-0">
                             {c.isInternalNote ? (
-                              <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-xs font-bold text-amber-700">
+                              <div className="w-8 h-8 rounded-full bg-ochre-100 flex items-center justify-center text-xs font-semibold text-ochre-700">
                                 {c.user.name.charAt(0).toUpperCase()}
                               </div>
                             ) : (
@@ -501,7 +452,7 @@ export default function TicketDetail() {
                             <div className="flex items-center gap-2 mb-1.5">
                               <span className="text-sm font-semibold text-gray-900">{c.user.name}</span>
                               {c.isInternalNote && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-ochre-100 text-ochre-800 border border-ochre-200">
                                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                   </svg>
@@ -512,7 +463,7 @@ export default function TicketDetail() {
                               {deleteCommentId === c.id ? (
                                 <span className="inline-flex items-center gap-1 ml-auto">
                                   <button onClick={() => handleDeleteComment(c.id)} disabled={deletingComment}
-                                    className="text-[10px] font-medium text-red-600 hover:text-red-700 disabled:opacity-50">
+                                    className="text-[10px] font-medium text-brick-600 hover:text-brick-700 disabled:opacity-50">
                                     {deletingComment ? "Deleting..." : "Confirm"}
                                   </button>
                                   <span className="text-gray-300">|</span>
@@ -523,7 +474,7 @@ export default function TicketDetail() {
                                 </span>
                               ) : (
                                 <button onClick={() => setDeleteCommentId(c.id)} title="Delete comment"
-                                  className="ml-auto p-1 rounded text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover/comment:opacity-100">
+                                  className="ml-auto p-1 rounded text-gray-300 hover:text-brick-500 hover:bg-brick-50 transition-colors opacity-0 group-hover/comment:opacity-100">
                                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                   </svg>
@@ -532,7 +483,7 @@ export default function TicketDetail() {
                             </div>
                             <div className={`text-sm leading-relaxed rounded-lg p-3 ${
                               c.isInternalNote
-                                ? "bg-amber-50 text-amber-900 border border-amber-100"
+                                ? "bg-ochre-50 text-ochre-900 border border-ochre-100"
                                 : "bg-gray-50 text-gray-700 border border-gray-100"
                             }`}>
                               <p className="whitespace-pre-wrap">{translatedComments[c.id] || c.body}</p>
@@ -555,10 +506,10 @@ export default function TicketDetail() {
                                   } catch { /* silent */ } finally { setTranslatingCommentId(null); }
                                 }}
                                 disabled={translatingCommentId === c.id}
-                                className="inline-flex items-center gap-1 text-[11px] text-gray-400 hover:text-blue-600 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1 text-[11px] text-gray-400 hover:text-pine-600 transition-colors disabled:opacity-50"
                               >
                                 {translatingCommentId === c.id
-                                  ? <div className="animate-spin rounded-full h-2.5 w-2.5 border-b-2 border-blue-500" />
+                                  ? <div className="animate-spin rounded-full h-2.5 w-2.5 border-b-2 border-pine-500" />
                                   : <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" /></svg>}
                                 {translatingCommentId === c.id ? "Translating..." : translatedComments[c.id] ? "Show original" : "Translate"}
                               </button>
@@ -593,7 +544,7 @@ export default function TicketDetail() {
                     <div className="mb-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => setShowQuickReplies(!showQuickReplies)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-pine-600 hover:text-pine-700 transition-colors">
                           <svg className={`w-4 h-4 transition-transform ${showQuickReplies ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                           </svg>
@@ -603,31 +554,31 @@ export default function TicketDetail() {
                       {showQuickReplies && (
                         <div className="mt-2 flex items-center gap-2 flex-wrap">
                           {detectedLocale && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-[10px] font-medium">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-dusk-50 text-dusk-700 border border-dusk-200 text-[10px] font-medium">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
                               </svg>
                               Detected: {LANGUAGE_OPTIONS.find(o => o.value === detectedLocale)?.label ?? detectedLocale}
                               {cannedLocale !== detectedLocale && (
-                                <button onClick={() => setCannedLocale(detectedLocale)} className="ml-0.5 font-semibold text-violet-600 hover:text-violet-900">Use</button>
+                                <button onClick={() => setCannedLocale(detectedLocale)} className="ml-0.5 font-semibold text-dusk-600 hover:text-dusk-900">Use</button>
                               )}
                             </span>
                           )}
                           <button onClick={() => setCannedLocale("")}
-                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${cannedLocale === "" ? "bg-blue-600 text-white border-blue-600" : "bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-600"}`}>
+                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${cannedLocale === "" ? "bg-pine-600 text-white border-pine-600" : "bg-white text-gray-600 border-gray-200 hover:border-pine-300 hover:text-pine-600"}`}>
                             🌐 All Languages
                           </button>
                           <select value={cannedLocale} onChange={e => setCannedLocale(e.target.value)}
-                            className="text-xs border border-gray-200 rounded-lg px-2 py-1 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 cursor-pointer">
+                            className="text-xs border border-gray-200 rounded-lg px-2 py-1 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-pine-400 focus:border-pine-400 cursor-pointer">
                             <option value="">— Select Language —</option>
                             {LANGUAGE_OPTIONS.map(opt => (
                               <option key={opt.value} value={opt.value}>{opt.label}</option>
                             ))}
                           </select>
                           {cannedLocale && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-pine-50 text-pine-700 border border-pine-200">
                               {LANGUAGE_OPTIONS.find(o => o.value === cannedLocale)?.label ?? cannedLocale}
-                              <button onClick={() => setCannedLocale("")} className="ml-0.5 hover:text-blue-900">✕</button>
+                              <button onClick={() => setCannedLocale("")} className="ml-0.5 hover:text-pine-900">✕</button>
                             </span>
                           )}
                         </div>
@@ -637,7 +588,7 @@ export default function TicketDetail() {
                         <>
                         {cannedReplies.filter(qr => !qr.locale).length > 0 && (
                           <div className="mt-2">
-                            <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                            <div className="text-[12px] font-semibold text-gray-400 mb-1.5">
                               Your Saved Replies
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -657,21 +608,21 @@ export default function TicketDetail() {
                                         finally { setTranslatingCanned(null); setShowQuickReplies(false); }
                                       } else { setComment(cr.body); setShowQuickReplies(false); }
                                     }}
-                                    className="w-full flex items-center gap-2 px-3 py-2.5 pr-7 rounded-lg border border-gray-200 bg-gray-50 hover:bg-emerald-50 hover:border-emerald-200 text-left transition-all disabled:opacity-60"
+                                    className="w-full flex items-center gap-2 px-3 py-2.5 pr-7 rounded-lg border border-gray-200 bg-gray-50 hover:bg-pine-50 hover:border-pine-200 text-left transition-all disabled:opacity-60"
                                   >
-                                    <span className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                                    <span className="w-7 h-7 rounded-full bg-pine-100 text-pine-600 flex items-center justify-center flex-shrink-0">
                                       {translatingCanned === cr.id
-                                        ? <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-emerald-600" />
+                                        ? <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-pine-600" />
                                         : <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                                     </span>
                                     <span className="text-xs font-medium text-gray-700 truncate">
                                       {cr.title}
-                                      {cr.shared && <span className="ml-1 text-[10px] text-emerald-600">· shared</span>}
+                                      {cr.shared && <span className="ml-1 text-[10px] text-pine-600">· shared</span>}
                                     </span>
                                   </button>
                                   <button
                                     onClick={(e) => { e.stopPropagation(); deleteCannedReply(cr.id); }}
-                                    className="absolute top-1 right-1 w-5 h-5 rounded hover:bg-red-100 text-gray-300 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                                    className="absolute top-1 right-1 w-5 h-5 rounded hover:bg-brick-100 text-gray-300 hover:text-brick-600 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                                     title="Delete template"
                                   >
                                     <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -683,7 +634,7 @@ export default function TicketDetail() {
                             </div>
                           </div>
                         )}
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mt-3 mb-1.5">
+                        <div className="text-[12px] font-semibold text-gray-400 mt-3 mb-1.5">
                           Built-in
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -700,10 +651,10 @@ export default function TicketDetail() {
                                 finally { setTranslatingCanned(null); setShowQuickReplies(false); }
                               } else { setComment(qr.body); setShowQuickReplies(false); }
                             }}
-                              className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-200 text-left transition-all group disabled:opacity-60">
-                              <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-200 transition-colors">
+                              className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-pine-50 hover:border-pine-200 text-left transition-all group disabled:opacity-60">
+                              <span className="w-7 h-7 rounded-full bg-pine-100 text-pine-600 flex items-center justify-center flex-shrink-0 group-hover:bg-pine-200 transition-colors">
                                 {translatingCanned === qr.label
-                                  ? <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600" />
+                                  ? <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-pine-600" />
                                   : <>
                                     {qr.icon === "eye" && <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
                                     {qr.icon === "question" && <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" /></svg>}
@@ -715,7 +666,7 @@ export default function TicketDetail() {
                                     {qr.icon === "archive" && <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>}
                                   </>}
                               </span>
-                              <span className="text-xs font-medium text-gray-700 group-hover:text-blue-700">{qr.label}</span>
+                              <span className="text-xs font-medium text-gray-700 group-hover:text-pine-700">{qr.label}</span>
                             </button>
                           ))}
                         </div>
@@ -724,7 +675,7 @@ export default function TicketDetail() {
                     </div>
 
                     <div className={`rounded-xl border transition-colors ${
-                      isInternal ? "border-amber-300 bg-amber-50/50" : "border-gray-200 bg-white"
+                      isInternal ? "border-ochre-300 bg-ochre-50/50" : "border-gray-200 bg-white"
                     }`}>
                       <div className="relative">
                         <textarea
@@ -743,7 +694,7 @@ export default function TicketDetail() {
                           }}
                           placeholder={isInternal ? "Write an internal note (only visible to admins)..." : "Write a reply to the user..."}
                           className={`w-full p-4 text-sm rounded-t-xl resize-none outline-none bg-transparent ${
-                            isInternal ? "placeholder-amber-400" : "placeholder-gray-400"
+                            isInternal ? "placeholder-ochre-400" : "placeholder-gray-400"
                           }`}
                           rows={3}
                         />
@@ -754,7 +705,7 @@ export default function TicketDetail() {
                                 key={a.id}
                                 onClick={() => insertMention(a)}
                                 className={`w-full flex items-center gap-2 px-3 py-2 text-left text-sm ${
-                                  i === mentionActiveIdx ? "bg-blue-50 text-blue-700" : "hover:bg-gray-50"
+                                  i === mentionActiveIdx ? "bg-pine-50 text-pine-700" : "hover:bg-gray-50"
                                 }`}
                               >
                                 <Avatar name={a.name} avatarUrl={a.avatarUrl} size={20} />
@@ -768,13 +719,13 @@ export default function TicketDetail() {
                       {pendingFiles.length > 0 && (
                         <div className="px-4 pb-2 flex flex-wrap gap-1.5 border-t border-gray-100 pt-2">
                           {pendingFiles.map((f, idx) => (
-                            <span key={idx} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-xs text-blue-700 font-medium">
+                            <span key={idx} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pine-50 border border-pine-100 text-xs text-pine-700 font-medium">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                               </svg>
                               {f.name}
                               <button onClick={() => setPendingFiles(prev => prev.filter((_, i) => i !== idx))}
-                                className="hover:text-red-500 transition-colors ml-0.5">
+                                className="hover:text-brick-500 transition-colors ml-0.5">
                                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                 </svg>
@@ -788,7 +739,7 @@ export default function TicketDetail() {
                         <div className="flex items-center gap-3 flex-wrap">
                           <button onClick={() => setIsInternal(!isInternal)}
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                              isInternal ? "bg-amber-100 text-amber-800 border border-amber-300" : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-transparent"
+                              isInternal ? "bg-ochre-100 text-ochre-800 border border-ochre-300" : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-transparent"
                             }`}>
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -796,7 +747,7 @@ export default function TicketDetail() {
                             {isInternal ? "Internal Note" : "Public Reply"}
                           </button>
                           <div className="w-px h-4 bg-gray-200" />
-                          <label className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-blue-600 cursor-pointer transition-colors font-medium" title="Attach file">
+                          <label className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-pine-600 cursor-pointer transition-colors font-medium" title="Attach file">
                             <input ref={commentFileRef} type="file" className="hidden" multiple
                               onChange={(e) => {
                                 if (e.target.files) setPendingFiles(prev => [...prev, ...Array.from(e.target.files!)]);
@@ -810,12 +761,12 @@ export default function TicketDetail() {
                           {comment.length > 0 && <span className="text-xs text-gray-400">{comment.length} chars</span>}
                           {comment.trim() && <div className="w-px h-4 bg-gray-200" />}
                           {comment.trim() && (
-                            <button onClick={() => setComment("")} className="text-xs text-gray-400 hover:text-red-500 font-medium transition-colors">
+                            <button onClick={() => setComment("")} className="text-xs text-gray-400 hover:text-brick-500 font-medium transition-colors">
                               Clear
                             </button>
                           )}
                           {comment.trim() && (
-                            <button onClick={() => setSaveTemplateOpen(true)} className="text-xs text-emerald-600 hover:text-emerald-700 font-medium transition-colors">
+                            <button onClick={() => setSaveTemplateOpen(true)} className="text-xs text-pine-600 hover:text-pine-700 font-medium transition-colors">
                               Save as template
                             </button>
                           )}
@@ -825,7 +776,7 @@ export default function TicketDetail() {
                           <div className="flex items-center gap-2 min-w-0">
                             {comment.trim() && (
                               <>
-                                <span className="inline-flex items-center gap-1.5 text-xs text-indigo-500 font-medium whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5 text-xs text-pine-500 font-medium whitespace-nowrap">
                                   <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
                                   </svg>
@@ -834,7 +785,7 @@ export default function TicketDetail() {
                                 <select
                                   value={translateToLocale}
                                   onChange={e => setTranslateToLocale(e.target.value)}
-                                  className="text-xs border border-indigo-200 rounded-lg px-2.5 py-1.5 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 cursor-pointer min-w-[160px]"
+                                  className="text-xs border border-pine-200 rounded-lg px-2.5 py-1.5 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-pine-400 focus:border-pine-400 cursor-pointer min-w-[160px]"
                                 >
                                   <option value="">— Pick a language —</option>
                                   {LANGUAGE_OPTIONS.map(opt => (
@@ -856,7 +807,7 @@ export default function TicketDetail() {
                                       } catch (e) { console.error("translate comment:", e); } finally { setTranslatingComment(false); }
                                     }}
                                     disabled={translatingComment}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors whitespace-nowrap"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pine-600 text-white hover:bg-pine-700 disabled:opacity-50 transition-colors whitespace-nowrap"
                                   >
                                     {translatingComment
                                       ? <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white" />
@@ -868,7 +819,7 @@ export default function TicketDetail() {
                             )}
                           </div>
                           <button onClick={addComment} disabled={sending || (!comment.trim() && pendingFiles.length === 0)}
-                            className="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0">
+                            className="inline-flex items-center gap-2 bg-pine-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-pine-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0">
                           {sending ? (
                             <>
                               <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white" />
@@ -889,13 +840,13 @@ export default function TicketDetail() {
 
                     {/* Save-as-template inline panel */}
                     {saveTemplateOpen && (
-                      <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2">
-                        <div className="text-xs font-semibold text-emerald-800">Save reply as template</div>
+                      <div className="mt-3 rounded-xl border border-pine-200 bg-pine-50 p-3 space-y-2">
+                        <div className="text-xs font-semibold text-pine-800">Save reply as template</div>
                         <input
                           value={newTemplateTitle}
                           onChange={(e) => setNewTemplateTitle(e.target.value)}
                           placeholder="Template title (e.g. 'Refund in progress')"
-                          className="w-full text-sm rounded-md border border-emerald-200 bg-white px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                          className="w-full text-sm rounded-md border border-pine-200 bg-white px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-pine-500/20"
                         />
                         <div className="flex items-center justify-between">
                           <label className="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
@@ -910,12 +861,12 @@ export default function TicketDetail() {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => { setSaveTemplateOpen(false); setNewTemplateTitle(""); setNewTemplateShared(false); }}
-                              className="px-3 py-1.5 rounded-md text-xs text-gray-600 hover:bg-emerald-100"
+                              className="px-3 py-1.5 rounded-md text-xs text-gray-600 hover:bg-pine-100"
                             >Cancel</button>
                             <button
                               onClick={saveAsTemplate}
                               disabled={!newTemplateTitle.trim()}
-                              className="px-3 py-1.5 rounded-md bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 disabled:opacity-50"
+                              className="px-3 py-1.5 rounded-md bg-pine-600 text-white text-xs font-medium hover:bg-pine-700 disabled:opacity-50"
                             >Save</button>
                           </div>
                         </div>
@@ -939,18 +890,18 @@ export default function TicketDetail() {
                           return (
                             <div key={h.id} className="flex gap-4 relative py-3">
                               <div className={`w-8 h-8 rounded-full flex items-center justify-center z-10 flex-shrink-0 ${
-                                isStatus ? "bg-blue-100" : isPriority ? "bg-amber-100" : isAssignee ? "bg-violet-100" : "bg-gray-100"
+                                isStatus ? "bg-pine-100" : isPriority ? "bg-ochre-100" : isAssignee ? "bg-dusk-100" : "bg-gray-100"
                               }`}>
                                 {isStatus ? (
-                                  <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-pine-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                   </svg>
                                 ) : isPriority ? (
-                                  <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-ochre-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
                                   </svg>
                                 ) : isAssignee ? (
-                                  <svg className="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-dusk-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                   </svg>
                                 ) : (
@@ -967,12 +918,12 @@ export default function TicketDetail() {
                                 </p>
                                 <div className="flex items-center gap-2 mt-1">
                                   {h.oldValue && (
-                                    <span className="px-2 py-0.5 rounded text-xs bg-red-50 text-red-600 line-through">{h.oldValue}</span>
+                                    <span className="px-2 py-0.5 rounded text-xs bg-brick-50 text-brick-600 line-through">{h.oldValue}</span>
                                   )}
                                   <svg className="w-3 h-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                   </svg>
-                                  <span className="px-2 py-0.5 rounded text-xs bg-emerald-50 text-emerald-700 font-medium">{h.newValue}</span>
+                                  <span className="px-2 py-0.5 rounded text-xs bg-pine-50 text-pine-700 font-medium">{h.newValue}</span>
                                 </div>
                                 <p className="text-xs text-gray-400 mt-1.5">{timeAgo(h.createdAt)}</p>
                               </div>
@@ -999,25 +950,23 @@ export default function TicketDetail() {
         <div className="space-y-5">
           {/* Quick actions */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-gray-50 border-b border-gray-200">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Manage Ticket</h3>
+            <div className="px-5 pt-4 pb-1">
+              <h3 className="text-[14px] font-semibold text-gray-900">Manage Ticket</h3>
             </div>
             <div className="p-5 space-y-4">
               <div>
                 <label className="text-xs font-medium text-gray-500 block mb-2">Status</label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(["open", "in_progress", "resolved", "closed"] as const).map((s) => {
-                    const cfg = statusConfig[s];
                     const active = ticket.status === s;
                     return (
                       <button key={s} onClick={() => !active && updateTicket({ status: s })} disabled={updating}
-                        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all border ${
+                        className={`flex items-center px-3 h-9 rounded-lg border transition-colors ${
                           active
-                            ? `${cfg.bg} shadow-sm`
-                            : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
-                        }`}>
-                        <span className={`w-2 h-2 rounded-full ${active ? cfg.dot : "bg-gray-300"}`} />
-                        {cfg.label}
+                            ? "border-gray-900 bg-white ring-1 ring-gray-900"
+                            : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                        }`} aria-pressed={active}>
+                        <StatusMark status={s} />
                       </button>
                     );
                   })}
@@ -1028,17 +977,15 @@ export default function TicketDetail() {
                 <label className="text-xs font-medium text-gray-500 block mb-2">Priority</label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(["critical", "high", "medium", "low"] as const).map((p) => {
-                    const cfg = priorityConfig[p];
                     const active = ticket.priority === p;
                     return (
                       <button key={p} onClick={() => !active && updateTicket({ priority: p })} disabled={updating}
-                        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all border ${
+                        className={`flex items-center px-3 h-9 rounded-lg border transition-colors ${
                           active
-                            ? `${cfg.bg} shadow-sm`
-                            : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
-                        }`}>
-                        <span className={`w-2 h-2 rounded-full ${active ? cfg.dot : "bg-gray-300"}`} />
-                        {cfg.label}
+                            ? "border-gray-900 bg-white ring-1 ring-gray-900"
+                            : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                        }`} aria-pressed={active}>
+                        <PriorityMark priority={p} />
                       </button>
                     );
                   })}
@@ -1049,8 +996,8 @@ export default function TicketDetail() {
 
           {/* Details */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-gray-50 border-b border-gray-200">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Details</h3>
+            <div className="px-5 pt-4 pb-1">
+              <h3 className="text-[14px] font-semibold text-gray-900">Details</h3>
             </div>
             <div className="p-5 space-y-4">
               {/* SLA */}
@@ -1060,21 +1007,21 @@ export default function TicketDetail() {
                   <div>
                     <p className="text-sm text-gray-700 font-medium">{new Date(ticket.slaDeadline).toLocaleString()}</p>
                     {sla.kind === "overdue" && (
-                      <p className="flex items-center gap-1.5 text-xs font-semibold text-red-600 mt-0.5">
-                        <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                      <p className="flex items-center gap-1.5 text-xs font-semibold text-brick-600 mt-0.5">
+                        <span className="w-1.5 h-1.5 bg-brick-500 rounded-full" />
                         Overdue by {sla.by}
                       </p>
                     )}
                     {sla.kind === "due" && (
-                      <p className={`text-xs mt-0.5 ${sla.urgent ? "text-amber-600 font-medium" : "text-sky-600"}`}>{sla.left} remaining</p>
+                      <p className={`text-xs mt-0.5 ${sla.urgent ? "text-ochre-600 font-medium" : "text-pine-600"}`}>{sla.left} remaining</p>
                     )}
                     {sla.kind === "met" && (
-                      <p className="text-xs font-medium text-emerald-600 mt-0.5">
+                      <p className="text-xs font-medium text-pine-600 mt-0.5">
                         Met — resolved {formatDuration(new Date(ticket.slaDeadline).getTime() - new Date(ticket.resolvedAt!).getTime())} early
                       </p>
                     )}
                     {sla.kind === "missed" && (
-                      <p className="text-xs font-medium text-red-600 mt-0.5">Missed — resolved {sla.by} late</p>
+                      <p className="text-xs font-medium text-brick-600 mt-0.5">Missed — resolved {sla.by} late</p>
                     )}
                     {sla.kind === "done" && (
                       <p className="text-xs text-gray-400 mt-0.5">Resolved (resolution time not recorded)</p>
@@ -1089,7 +1036,7 @@ export default function TicketDetail() {
               <div className="relative">
                 <label className="text-xs font-medium text-gray-400 block mb-1">Assignee</label>
                 <button onClick={() => setAssignDropdownOpen((o) => !o)}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-colors text-left">
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:border-pine-400 hover:bg-pine-50 transition-colors text-left">
                   {ticket.assignee ? (
                     <>
                       <Avatar name={ticket.assignee.name} size={22} />
@@ -1131,11 +1078,11 @@ export default function TicketDetail() {
                         setPendingAssignee({ id: a.id, name: a.name });
                         setAssignDropdownOpen(false);
                       }}
-                        className={`w-full flex items-center gap-2 px-3 py-2.5 hover:bg-blue-50 text-left ${ticket.assignedTo === a.id ? "bg-blue-50" : ""}`}>
+                        className={`w-full flex items-center gap-2 px-3 py-2.5 hover:bg-pine-50 text-left ${ticket.assignedTo === a.id ? "bg-pine-50" : ""}`}>
                         <Avatar name={a.name} avatarUrl={a.avatarUrl} size={22} />
                         <span className="text-sm text-gray-700">{a.name}</span>
                         {ticket.assignedTo === a.id && (
-                          <svg className="w-3.5 h-3.5 text-blue-600 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-3.5 h-3.5 text-pine-600 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                           </svg>
                         )}
@@ -1146,7 +1093,7 @@ export default function TicketDetail() {
 
                 {/* Handoff confirmation panel */}
                 {pendingAssignee && (
-                  <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-2">
+                  <div className="mt-2 rounded-lg border border-pine-200 bg-pine-50 p-3 space-y-2">
                     <div className="text-xs text-gray-600">
                       Handing off to <span className="font-semibold text-gray-900">{pendingAssignee.name}</span>
                     </div>
@@ -1155,17 +1102,17 @@ export default function TicketDetail() {
                       onChange={(e) => setHandoffNote(e.target.value)}
                       rows={2}
                       placeholder="Context for the new assignee (optional)…"
-                      className="w-full text-sm rounded-md border border-blue-200 bg-white p-2 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                      className="w-full text-sm rounded-md border border-pine-200 bg-white p-2 focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-400"
                     />
                     <div className="flex items-center gap-2">
                       <button
                         onClick={confirmReassign}
                         disabled={updating}
-                        className="px-3 py-1.5 rounded-md bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-md bg-pine-600 text-white text-xs font-medium hover:bg-pine-700 disabled:opacity-50"
                       >Reassign</button>
                       <button
                         onClick={() => { setPendingAssignee(null); setHandoffNote(""); }}
-                        className="px-3 py-1.5 rounded-md text-xs text-gray-600 hover:bg-blue-100"
+                        className="px-3 py-1.5 rounded-md text-xs text-gray-600 hover:bg-pine-100"
                       >Cancel</button>
                     </div>
                   </div>
@@ -1176,7 +1123,7 @@ export default function TicketDetail() {
               <div>
                 <label className="text-xs font-medium text-gray-400 block mb-1">Application</label>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-[10px] font-bold text-white">
+                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-pine-500 to-dusk-600 flex items-center justify-center text-[10px] font-semibold text-white">
                     {ticket.app.name.charAt(0).toUpperCase()}
                   </div>
                   <span className="text-sm font-medium text-gray-700">{ticket.app.name}</span>
@@ -1199,8 +1146,8 @@ export default function TicketDetail() {
 
           {/* Submitted by */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-gray-50 border-b border-gray-200">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Reporter</h3>
+            <div className="px-5 pt-4 pb-1">
+              <h3 className="text-[14px] font-semibold text-gray-900">Reporter</h3>
             </div>
             <div className="p-5">
               <div className="flex items-center gap-3">
@@ -1211,7 +1158,7 @@ export default function TicketDetail() {
                 </div>
               </div>
               <Link to={`/users?id=${ticket.user.id}`}
-                className="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors">
+                className="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-medium text-pine-600 bg-pine-50 hover:bg-pine-100 transition-colors">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
@@ -1222,8 +1169,8 @@ export default function TicketDetail() {
 
           {/* More actions — merge + destructive actions live last, away from triage controls */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-gray-50 border-b border-gray-200">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">More actions</h3>
+            <div className="px-5 pt-4 pb-1">
+              <h3 className="text-[14px] font-semibold text-gray-900">More actions</h3>
             </div>
             <div className="p-5 space-y-3">
               {mergeOpen ? (
@@ -1233,16 +1180,16 @@ export default function TicketDetail() {
                     value={mergeTargetId}
                     onChange={(e) => setMergeTargetId(e.target.value)}
                     placeholder="Paste primary ticket URL or ID"
-                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-pine-500/20"
                   />
                   <textarea
                     value={mergeReason}
                     onChange={(e) => setMergeReason(e.target.value)}
                     rows={2}
                     placeholder="Reason (optional — stored as internal note)"
-                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full text-sm rounded-md border border-gray-300 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-pine-500/20"
                   />
-                  {mergeError && <p className="text-xs text-red-600">{mergeError}</p>}
+                  {mergeError && <p className="text-xs text-brick-600">{mergeError}</p>}
                   <p className="text-[11px] text-gray-500">
                     Comments and attachments move to the primary. This ticket gets closed with a
                     public comment pointing there.
@@ -1251,7 +1198,7 @@ export default function TicketDetail() {
                     <button
                       onClick={performMerge}
                       disabled={merging || !mergeTargetId.trim()}
-                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-pine-600 text-white hover:bg-pine-700 disabled:opacity-50"
                     >
                       {merging ? "Merging…" : "Merge"}
                     </button>
@@ -1273,11 +1220,11 @@ export default function TicketDetail() {
                 </button>
               )}
               {deleteTicketConfirm ? (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
-                  <p className="text-xs text-red-700 font-medium">Delete this ticket and all its comments, attachments, and history? This cannot be undone.</p>
+                <div className="bg-brick-50 border border-brick-200 rounded-xl p-3 space-y-2">
+                  <p className="text-xs text-brick-700 font-medium">Delete this ticket and all its comments, attachments, and history? This cannot be undone.</p>
                   <div className="flex gap-2">
                     <button onClick={handleDeleteTicket} disabled={deletingTicket}
-                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-all">
+                      className="flex-1 py-2 rounded-lg text-xs font-medium bg-brick-600 text-white hover:bg-brick-700 disabled:opacity-50 transition-all">
                       {deletingTicket ? "Deleting..." : "Yes, Delete"}
                     </button>
                     <button onClick={() => setDeleteTicketConfirm(false)}
@@ -1288,7 +1235,7 @@ export default function TicketDetail() {
                 </div>
               ) : (
                 <button onClick={() => setDeleteTicketConfirm(true)}
-                  className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all">
+                  className="w-full py-2.5 rounded-xl text-sm font-medium bg-white text-brick-600 border border-brick-200 hover:bg-brick-50 transition-all">
                   Delete Ticket
                 </button>
               )}

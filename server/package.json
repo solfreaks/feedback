@@ -16,7 +16,7 @@
     "db:seed:standard": "tsx prisma/seed-standard-replies.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.3.0",
+    "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "express": "^4.21.0",
@@ -26,8 +26,8 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
-    "nodemailer": "^8.0.1",
-    "uuid": "^11.0.0",
+    "nodemailer": "^10.6.6",
+    "uuid": "^11.1.1",
     "ws": "^8.19.0"
   },
   "devDependencies": {
@@ -40,8 +40,14 @@
     "@types/nodemailer": "^6.4.16",
     "@types/uuid": "^10.0.0",
     "@types/ws": "^8.18.1",
-    "prisma": "^6.3.0",
-    "tsx": "^4.19.0",
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "qs": "^6.17.2",
+    "effect": "^3.22.6",
+    "deepmerge-ts": "^8.0.2",
+    "uuid": "$uuid"
   }
 }

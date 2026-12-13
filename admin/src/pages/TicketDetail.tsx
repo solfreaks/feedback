@@ -5,6 +5,7 @@ import type { Ticket } from "../types";
 import { ticketSla } from "../utils/sla";
 import { formatDuration } from "../utils/time";
 import Avatar from "../components/Avatar";
+import AttachmentList from "../components/AttachmentList";
 import { LANGUAGE_OPTIONS, detectLanguage, QUICK_REPLY_TRANSLATIONS, TICKET_REPLY_TRANSLATIONS } from "../utils/translations";
 
 const priorityConfig: Record<string, { bg: string; dot: string; label: string }> = {
@@ -407,18 +408,10 @@ export default function TicketDetail() {
         </div>
 
         {/* Attachments */}
-        <div className="mt-4">
+        <div className="mt-4 space-y-3">
+          {/* Attachments on the ticket itself (comment attachments render under their comment) */}
+          <AttachmentList attachments={ticket.attachments?.filter((a) => !a.commentId) ?? []} />
           <div className="flex flex-wrap items-center gap-2">
-            {ticket.attachments?.map((a) => (
-              <a key={a.id} href={`/api${a.fileUrl}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-100 hover:bg-blue-100 transition-colors group">
-                <svg className="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                </svg>
-                <span className="text-sm font-medium text-blue-700 group-hover:text-blue-800">{a.fileName}</span>
-                <span className="text-xs text-blue-400">{(a.fileSize / 1024).toFixed(0)} KB</span>
-              </a>
-            ))}
             <label className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed cursor-pointer transition-colors ${
               uploading ? "border-blue-300 bg-blue-50" : "border-gray-300 hover:border-blue-400 hover:bg-blue-50"
             }`}>
@@ -575,17 +568,8 @@ export default function TicketDetail() {
                               const commentAtts = ticket.attachments?.filter(a => a.commentId === c.id) || [];
                               if (commentAtts.length === 0) return null;
                               return (
-                                <div className="mt-2 flex flex-wrap gap-1.5">
-                                  {commentAtts.map(a => (
-                                    <a key={a.id} href={`/api${a.fileUrl}`} target="_blank" rel="noreferrer"
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs text-blue-700 font-medium transition-colors">
-                                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                                      </svg>
-                                      {a.fileName}
-                                      <span className="text-blue-400">{(a.fileSize / 1024).toFixed(0)} KB</span>
-                                    </a>
-                                  ))}
+                                <div className="mt-2">
+                                  <AttachmentList attachments={commentAtts} compact />
                                 </div>
                               );
                             })()}

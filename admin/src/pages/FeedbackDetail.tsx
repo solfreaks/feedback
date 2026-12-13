@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../api";
 import Avatar from "../components/Avatar";
+import AttachmentList from "../components/AttachmentList";
 import { LANGUAGE_OPTIONS } from "../utils/translations";
 
 const QUICK_REPLY_TRANSLATIONS: Record<string, Record<string, string>> = {
@@ -531,10 +532,6 @@ export default function FeedbackDetail() {
   }
   if (!feedback) return <div className="p-8 text-center text-red-500">Feedback not found</div>;
 
-  const isImage = (fileName: string) => {
-    const ext = fileName.split(".").pop()?.toLowerCase() || "";
-    return ["jpg", "jpeg", "png", "gif", "webp"].includes(ext);
-  };
 
   const sentiment = getSentiment(feedback.rating, feedback.category);
   const responseTime = getResponseTime(feedback.createdAt, feedback.replies);
@@ -683,36 +680,19 @@ export default function FeedbackDetail() {
 
             {/* Attachments */}
             <div className="mt-4">
-              {feedback.attachments && feedback.attachments.length > 0 && (
-                <div className="mb-3">
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                    Attachments ({feedback.attachments.length})
-                  </p>
-                  {feedback.attachments.filter(a => isImage(a.fileName)).length > 0 && (
-                    <div className="grid grid-cols-3 xl:grid-cols-4 gap-2 mb-2">
-                      {feedback.attachments.filter(a => isImage(a.fileName)).map((a) => (
-                        <a key={a.id} href={`/api${a.fileUrl}`} target="_blank" rel="noreferrer"
-                          className="block aspect-square rounded-lg overflow-hidden border border-gray-200 hover:border-blue-400 transition-colors">
-                          <img src={`/api${a.fileUrl}`} alt={a.fileName}
-                            className="w-full h-full object-cover" />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex flex-wrap gap-2">
-                    {feedback.attachments.filter(a => !isImage(a.fileName)).map((a) => (
-                      <a key={a.id} href={`/api${a.fileUrl}`} target="_blank" rel="noreferrer"
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-100 hover:bg-blue-100 transition-colors group">
-                        <svg className="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                        </svg>
-                        <span className="text-sm font-medium text-blue-700">{a.fileName}</span>
-                        <span className="text-xs text-blue-400">{(a.fileSize / 1024).toFixed(0)} KB</span>
-                      </a>
-                    ))}
+              {(() => {
+                // Reply attachments render under their reply; show only the feedback's own here.
+                const own = feedback.attachments?.filter((a) => !a.feedbackReplyId) ?? [];
+                if (own.length === 0) return null;
+                return (
+                  <div className="mb-3">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                      Attachments ({own.length})
+                    </p>
+                    <AttachmentList attachments={own} />
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               <label className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed cursor-pointer transition-colors ${
                 uploading ? "border-blue-300 bg-blue-50" : "border-gray-300 hover:border-blue-400 hover:bg-blue-50"
@@ -829,17 +809,8 @@ export default function FeedbackDetail() {
                           const replyAtts = feedback.attachments?.filter(a => a.feedbackReplyId === r.id) || [];
                           if (replyAtts.length === 0) return null;
                           return (
-                            <div className="mt-2 flex flex-wrap gap-1.5">
-                              {replyAtts.map(a => (
-                                <a key={a.id} href={`/api${a.fileUrl}`} target="_blank" rel="noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs text-blue-700 font-medium transition-colors">
-                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                                  </svg>
-                                  {a.fileName}
-                                  <span className="text-blue-400">{(a.fileSize / 1024).toFixed(0)} KB</span>
-                                </a>
-                              ))}
+                            <div className="mt-2">
+                              <AttachmentList attachments={replyAtts} compact />
                             </div>
                           );
                         })()}

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { googleAuth, adminLogin, createAdmin, changePassword, authenticate } from "../middleware/auth";
 import { adminGuard, superAdminGuard } from "../middleware/adminGuard";
 

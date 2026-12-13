@@ -268,6 +268,13 @@ export async function updateTicket(
   });
   if (!current) return null;
 
+  // Callers pass every editable field, with `undefined` for ones the admin didn't
+  // touch (e.g. a bulk status change). Drop those so they neither get written
+  // nor show up in history as "changed to empty". `null` stays: it means unassign.
+  updates = Object.fromEntries(
+    Object.entries(updates).filter(([, value]) => value !== undefined)
+  ) as typeof updates;
+
   // Track history
   const historyEntries: { field: string; oldValue: string | null; newValue: string | null }[] = [];
   for (const [field, newValue] of Object.entries(updates)) {

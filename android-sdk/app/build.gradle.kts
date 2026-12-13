@@ -49,7 +49,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":feedbacksdk"))
+    // Published SDK from JitPack. To test local SDK changes instead, swap in:
+    // implementation(project(":feedbacksdk"))
+    implementation("com.github.solfreaks:feedback:2.7.0")
     implementation("androidx.core:core-ktx:1.18.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-ktx:1.13.0")

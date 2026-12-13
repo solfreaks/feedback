@@ -173,4 +173,18 @@
         <item quantity="one">%d reply</item>
         <item quantity="other">%d replies</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Ticket</string>
+    <string name="sdk_notif_type_reply">Reply</string>
+    <string name="sdk_notif_type_feedback">Feedback</string>
+    <string name="sdk_notif_type_update">Update</string>
+    <string name="sdk_notif_type_mention">Mention</string>
+    <string name="sdk_notif_type_announcement">Announcement</string>
+    <string name="sdk_notif_hero_subtitle">Replies and status changes on your tickets and feedback</string>
+    <string name="sdk_notif_all_caught_up">All caught up</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d unread update</item>
+        <item quantity="other">%d unread updates</item>
+    </plurals>
 </resources>

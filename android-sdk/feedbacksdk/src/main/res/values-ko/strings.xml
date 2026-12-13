@@ -162,4 +162,17 @@
     <plurals name="sdk_replies_count">
         <item quantity="other">답글 %d개</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">티켓</string>
+    <string name="sdk_notif_type_reply">답글</string>
+    <string name="sdk_notif_type_feedback">피드백</string>
+    <string name="sdk_notif_type_update">업데이트</string>
+    <string name="sdk_notif_type_mention">멘션</string>
+    <string name="sdk_notif_type_announcement">공지</string>
+    <string name="sdk_notif_hero_subtitle">티켓과 피드백에 대한 답글 및 상태 변경</string>
+    <string name="sdk_notif_all_caught_up">모두 확인함</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="other">읽지 않은 업데이트 %d개</item>
+    </plurals>
 </resources>

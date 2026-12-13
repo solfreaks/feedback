@@ -163,4 +163,18 @@
         <item quantity="one">%d yanıt</item>
         <item quantity="other">%d yanıt</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Bilet</string>
+    <string name="sdk_notif_type_reply">Yanıt</string>
+    <string name="sdk_notif_type_feedback">Geri bildirim</string>
+    <string name="sdk_notif_type_update">Güncelleme</string>
+    <string name="sdk_notif_type_mention">Bahsetme</string>
+    <string name="sdk_notif_type_announcement">Duyuru</string>
+    <string name="sdk_notif_hero_subtitle">Biletleriniz ve geri bildirimlerinizle ilgili yanıtlar ve durum değişiklikleri</string>
+    <string name="sdk_notif_all_caught_up">Her şey okundu</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d okunmamış güncelleme</item>
+        <item quantity="other">%d okunmamış güncelleme</item>
+    </plurals>
 </resources>

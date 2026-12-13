@@ -1,6 +1,6 @@
 package com.feedbacksdk.ui
 
-import android.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,7 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.PopupMenu
+import androidx.appcompat.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -32,6 +32,7 @@ import com.feedbacksdk.internal.MessageBinder
 import com.feedbacksdk.internal.applySystemBarInsets
 import com.feedbacksdk.internal.bindPriorityPill
 import com.feedbacksdk.internal.bindStatusPill
+import com.feedbacksdk.internal.constrainContentWidth
 import com.feedbacksdk.internal.parseServerDate
 import com.feedbacksdk.internal.relativeTime
 import com.feedbacksdk.internal.resolveThemeColor
@@ -142,6 +143,8 @@ class TicketDetailActivity : AppCompatActivity() {
         tvTyping = findViewById(R.id.tvTyping)
         statusBanner = findViewById(R.id.statusBanner)
         scrollView = findViewById(R.id.contentScrollView)
+        scrollView.constrainContentWidth()
+        findViewById<View>(R.id.bottomBar).constrainContentWidth()
         ConnectivityMonitor.addListener(connectivityListener)
 
         pendingAdapter = PendingAttachmentAdapter(pendingFiles) { position ->
@@ -349,14 +352,14 @@ class TicketDetailActivity : AppCompatActivity() {
     }
 
     private fun showCommentEditSheet(comment: Comment) {
-        val edit = android.widget.EditText(this).apply {
+        val body = layoutInflater.inflate(R.layout.sdk_dialog_edit_text, null)
+        val edit = body.findViewById<TextInputEditText>(R.id.editText).apply {
             setText(comment.body)
             setSelection(comment.body.length)
-            setPadding(48, 32, 48, 32)
         }
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.sdk_edit)
-            .setView(edit)
+            .setView(body)
             .setPositiveButton(R.string.sdk_save) { _, _ ->
                 val newBody = edit.text?.toString()?.trim().orEmpty()
                 if (newBody.isEmpty() || newBody == comment.body) return@setPositiveButton
@@ -375,7 +378,7 @@ class TicketDetailActivity : AppCompatActivity() {
     }
 
     private fun confirmDeleteComment(comment: Comment) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setMessage(R.string.sdk_delete_comment_confirm)
             .setPositiveButton(R.string.sdk_delete) { _, _ ->
                 lifecycleScope.launch {

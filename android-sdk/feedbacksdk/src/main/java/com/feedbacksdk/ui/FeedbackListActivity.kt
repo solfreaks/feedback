@@ -20,7 +20,9 @@ import com.feedbacksdk.internal.ConnectivityMonitor
 import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.StatusBanner
 import com.feedbacksdk.internal.UnreadStore
+import com.feedbacksdk.internal.applySdkColors
 import com.feedbacksdk.internal.applySystemBarInsets
+import com.feedbacksdk.internal.constrainContentWidth
 import com.feedbacksdk.internal.bindNeutralPill
 import com.feedbacksdk.internal.bindStars
 import com.feedbacksdk.internal.bindStatusPill
@@ -105,6 +107,7 @@ class FeedbackListActivity : AppCompatActivity() {
         @Suppress("UNCHECKED_CAST")
         swipeRefresh = findViewById<View>(R.id.swipeRefresh) as androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         swipeRefresh.setOnRefreshListener { reloadFeedbacks() }
+        swipeRefresh.applySdkColors()
         emptyState = findViewById(R.id.emptyState)
         errorState = findViewById(R.id.errorState)
         errorState.findViewById<View>(R.id.btnErrorRetry).setOnClickListener { reloadFeedbacks() }
@@ -121,6 +124,8 @@ class FeedbackListActivity : AppCompatActivity() {
             onLoadMore = { loadMoreFeedbacks() },
         )
         recyclerView.layoutManager = LinearLayoutManager(this)
+        recyclerView.constrainContentWidth()
+        shimmerContainer.constrainContentWidth()
         recyclerView.adapter = adapter
 
         fab.setOnClickListener { FeedbackSDK.openFeedback(this) }

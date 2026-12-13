@@ -170,4 +170,18 @@
         <item quantity="one">%d Antwort</item>
         <item quantity="other">%d Antworten</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Ticket</string>
+    <string name="sdk_notif_type_reply">Antwort</string>
+    <string name="sdk_notif_type_feedback">Feedback</string>
+    <string name="sdk_notif_type_update">Update</string>
+    <string name="sdk_notif_type_mention">Erwähnung</string>
+    <string name="sdk_notif_type_announcement">Ankündigung</string>
+    <string name="sdk_notif_hero_subtitle">Antworten und Statusänderungen zu deinen Tickets und deinem Feedback</string>
+    <string name="sdk_notif_all_caught_up">Alles gelesen</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d ungelesenes Update</item>
+        <item quantity="other">%d ungelesene Updates</item>
+    </plurals>
 </resources>

@@ -164,4 +164,19 @@
         <item quantity="many">%d de respostas</item>
         <item quantity="other">%d respostas</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Ticket</string>
+    <string name="sdk_notif_type_reply">Resposta</string>
+    <string name="sdk_notif_type_feedback">Feedback</string>
+    <string name="sdk_notif_type_update">Atualização</string>
+    <string name="sdk_notif_type_mention">Menção</string>
+    <string name="sdk_notif_type_announcement">Anúncio</string>
+    <string name="sdk_notif_hero_subtitle">Respostas e mudanças de status nos seus tickets e feedbacks</string>
+    <string name="sdk_notif_all_caught_up">Tudo em dia</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d atualização não lida</item>
+        <item quantity="many">%d de atualizações não lidas</item>
+        <item quantity="other">%d atualizações não lidas</item>
+    </plurals>
 </resources>

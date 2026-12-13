@@ -1,6 +1,6 @@
 package com.feedbacksdk.ui
 
-import android.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -12,7 +12,7 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
+import androidx.appcompat.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,6 +34,7 @@ import com.feedbacksdk.internal.applySystemBarInsets
 import com.feedbacksdk.internal.bindNeutralPill
 import com.feedbacksdk.internal.bindStars
 import com.feedbacksdk.internal.bindStatusPill
+import com.feedbacksdk.internal.constrainContentWidth
 import com.feedbacksdk.internal.categoryLabel
 import com.feedbacksdk.internal.ratingLabel
 import com.feedbacksdk.internal.relativeTime
@@ -111,6 +112,8 @@ class FeedbackDetailActivity : AppCompatActivity() {
         applySystemBarInsets(topView = appBar, bottomView = findViewById(R.id.replyComposer))
 
         contentScroll = findViewById(R.id.contentScroll)
+        contentScroll.constrainContentWidth()
+        findViewById<View>(R.id.replyComposer).constrainContentWidth()
 
         stars = listOf(
             findViewById(R.id.star1),
@@ -199,7 +202,7 @@ class FeedbackDetailActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete() {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setMessage(R.string.sdk_delete_feedback_confirm)
             .setPositiveButton(R.string.sdk_delete) { _, _ -> performDelete() }
             .setNegativeButton(R.string.sdk_cancel_edit, null)
@@ -245,7 +248,7 @@ class FeedbackDetailActivity : AppCompatActivity() {
             iv.setOnClickListener { rating = i + 1; paintStars() }
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.sdk_edit)
             .setView(sheet)
             .setPositiveButton(R.string.sdk_save) { _, _ ->

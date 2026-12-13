@@ -162,4 +162,17 @@
     <plurals name="sdk_replies_count">
         <item quantity="other">%d件の返信</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">チケット</string>
+    <string name="sdk_notif_type_reply">返信</string>
+    <string name="sdk_notif_type_feedback">フィードバック</string>
+    <string name="sdk_notif_type_update">更新</string>
+    <string name="sdk_notif_type_mention">メンション</string>
+    <string name="sdk_notif_type_announcement">お知らせ</string>
+    <string name="sdk_notif_hero_subtitle">チケットとフィードバックへの返信やステータスの変更</string>
+    <string name="sdk_notif_all_caught_up">すべて確認済み</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="other">未読の更新 %d件</item>
+    </plurals>
 </resources>

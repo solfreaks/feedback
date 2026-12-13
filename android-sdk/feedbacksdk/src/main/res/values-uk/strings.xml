@@ -165,4 +165,20 @@
         <item quantity="many">%d відповідей</item>
         <item quantity="other">%d відповіді</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Заявка</string>
+    <string name="sdk_notif_type_reply">Відповідь</string>
+    <string name="sdk_notif_type_feedback">Відгук</string>
+    <string name="sdk_notif_type_update">Оновлення</string>
+    <string name="sdk_notif_type_mention">Згадка</string>
+    <string name="sdk_notif_type_announcement">Оголошення</string>
+    <string name="sdk_notif_hero_subtitle">Відповіді та зміни статусу ваших заявок і відгуків</string>
+    <string name="sdk_notif_all_caught_up">Усе прочитано</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d непрочитане оновлення</item>
+        <item quantity="few">%d непрочитані оновлення</item>
+        <item quantity="many">%d непрочитаних оновлень</item>
+        <item quantity="other">%d непрочитаного оновлення</item>
+    </plurals>
 </resources>

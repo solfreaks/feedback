@@ -164,4 +164,19 @@
         <item quantity="few">%d răspunsuri</item>
         <item quantity="other">%d de răspunsuri</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Tichet</string>
+    <string name="sdk_notif_type_reply">Răspuns</string>
+    <string name="sdk_notif_type_feedback">Feedback</string>
+    <string name="sdk_notif_type_update">Actualizare</string>
+    <string name="sdk_notif_type_mention">Mențiune</string>
+    <string name="sdk_notif_type_announcement">Anunț</string>
+    <string name="sdk_notif_hero_subtitle">Răspunsuri și modificări de stare pentru tichetele și feedbackul tău</string>
+    <string name="sdk_notif_all_caught_up">Ești la zi</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d actualizare necitită</item>
+        <item quantity="few">%d actualizări necitite</item>
+        <item quantity="other">%d de actualizări necitite</item>
+    </plurals>
 </resources>

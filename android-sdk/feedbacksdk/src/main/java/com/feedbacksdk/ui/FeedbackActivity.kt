@@ -18,6 +18,8 @@ import com.feedbacksdk.R
 import com.feedbacksdk.internal.DraftStore
 import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.applySystemBarInsets
+import com.feedbacksdk.internal.constrainContentWidth
+import com.feedbacksdk.internal.setSubmitting
 import com.feedbacksdk.internal.uriToCacheFile
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
@@ -93,6 +95,8 @@ class FeedbackActivity : AppCompatActivity() {
         btnAttach = findViewById(R.id.btnAttach)
         rvAttachments = findViewById(R.id.rvAttachments)
         progressBar = findViewById(R.id.progressBar)
+        findViewById<View>(R.id.formContent).constrainContentWidth()
+        findViewById<View>(R.id.bottomBar).constrainContentWidth()
 
         stars.forEachIndexed { index, imageView ->
             imageView.contentDescription = getString(R.string.sdk_star_rating_label, index + 1)
@@ -219,9 +223,10 @@ class FeedbackActivity : AppCompatActivity() {
     }
 
     private fun setLoading(loading: Boolean) {
-        progressBar.visibility = if (loading) View.VISIBLE else View.GONE
-        btnSubmit.isEnabled = !loading
+        btnSubmit.setSubmitting(loading, R.string.sdk_submit)
         btnAttach.isEnabled = !loading
-        btnSubmit.visibility = if (loading) View.INVISIBLE else View.VISIBLE
+        editComment.isEnabled = !loading
+        for (i in 0 until chipGroupCategory.childCount) chipGroupCategory.getChildAt(i).isEnabled = !loading
+        stars.forEach { it.isEnabled = !loading }
     }
 }

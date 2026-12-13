@@ -163,4 +163,18 @@
         <item quantity="one">Jibu %d</item>
         <item quantity="other">Majibu %d</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Tiketi</string>
+    <string name="sdk_notif_type_reply">Jibu</string>
+    <string name="sdk_notif_type_feedback">Maoni</string>
+    <string name="sdk_notif_type_update">Sasisho</string>
+    <string name="sdk_notif_type_mention">Kutajwa</string>
+    <string name="sdk_notif_type_announcement">Tangazo</string>
+    <string name="sdk_notif_hero_subtitle">Majibu na mabadiliko ya hali kwenye tiketi na maoni yako</string>
+    <string name="sdk_notif_all_caught_up">Umesoma yote</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">Sasisho %d ambalo halijasomwa</item>
+        <item quantity="other">Masasisho %d ambayo hayajasomwa</item>
+    </plurals>
 </resources>

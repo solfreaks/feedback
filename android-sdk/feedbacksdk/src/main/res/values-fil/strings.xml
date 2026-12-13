@@ -163,4 +163,18 @@
         <item quantity="one">%d tugon</item>
         <item quantity="other">%d na tugon</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Ticket</string>
+    <string name="sdk_notif_type_reply">Sagot</string>
+    <string name="sdk_notif_type_feedback">Feedback</string>
+    <string name="sdk_notif_type_update">Update</string>
+    <string name="sdk_notif_type_mention">Banggit</string>
+    <string name="sdk_notif_type_announcement">Anunsyo</string>
+    <string name="sdk_notif_hero_subtitle">Mga sagot at pagbabago ng status sa iyong mga ticket at feedback</string>
+    <string name="sdk_notif_all_caught_up">Nakita mo na lahat</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d hindi pa nababasang update</item>
+        <item quantity="other">%d hindi pa nababasang update</item>
+    </plurals>
 </resources>

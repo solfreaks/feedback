@@ -162,4 +162,17 @@
     <plurals name="sdk_replies_count">
         <item quantity="other">%d การตอบกลับ</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">ตั๋ว</string>
+    <string name="sdk_notif_type_reply">การตอบกลับ</string>
+    <string name="sdk_notif_type_feedback">คำติชม</string>
+    <string name="sdk_notif_type_update">อัปเดต</string>
+    <string name="sdk_notif_type_mention">การกล่าวถึง</string>
+    <string name="sdk_notif_type_announcement">ประกาศ</string>
+    <string name="sdk_notif_hero_subtitle">การตอบกลับและการเปลี่ยนสถานะของตั๋วและคำติชมของคุณ</string>
+    <string name="sdk_notif_all_caught_up">ดูครบแล้ว</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="other">อัปเดตที่ยังไม่อ่าน %d รายการ</item>
+    </plurals>
 </resources>

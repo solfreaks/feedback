@@ -22,15 +22,6 @@
             app:title="@string/sdk_notifications" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Bottom nav lives directly in CoordinatorLayout so insets apply cleanly -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="?attr/colorSurface"
-        app:menu="@menu/sdk_bottom_nav_menu"
-        app:labelVisibilityMode="labeled" />
 
     <!-- Content area sits between the app bar and bottom nav -->
     <LinearLayout
@@ -40,6 +31,74 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         app:layout_anchorGravity="top"
         android:layout_marginBottom="0dp">
+
+        <!-- Header card: unread summary on a soft tint -->
+        <LinearLayout
+            android:id="@+id/heroCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/sdk_bg_notif_hero"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="8dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/sdk_bg_circle"
+                android:backgroundTint="?attr/colorSurface">
+
+                <ImageView
+                    android:id="@+id/ivHeroIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/sdk_ic_bell"
+                    android:contentDescription="@null"
+                    app:tint="?attr/colorPrimary" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvHeroTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/sdk_notif_hero_subtitle"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHeroMarkAll"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:maxWidth="120dp"
+                android:text="@string/sdk_mark_all_read"
+                android:textColor="?attr/colorPrimary" />
+        </LinearLayout>
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabs"
@@ -194,5 +253,19 @@
         android:layout_gravity="center"
         android:indeterminate="true"
         android:visibility="gone" />
+
+    <!-- Bottom nav lives directly in CoordinatorLayout so insets apply cleanly.
+         Declared after the content so it draws on top without needing elevation
+         (elevation would add Material's tinted overlay). -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="?attr/colorSurface"
+        app:backgroundTint="?attr/colorSurface"
+        app:elevation="0dp"
+        app:menu="@menu/sdk_bottom_nav_menu"
+        app:labelVisibilityMode="labeled" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -162,4 +162,17 @@
     <plurals name="sdk_replies_count">
         <item quantity="other">%d 条回复</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">工单</string>
+    <string name="sdk_notif_type_reply">回复</string>
+    <string name="sdk_notif_type_feedback">反馈</string>
+    <string name="sdk_notif_type_update">更新</string>
+    <string name="sdk_notif_type_mention">提及</string>
+    <string name="sdk_notif_type_announcement">公告</string>
+    <string name="sdk_notif_hero_subtitle">您的工单和反馈的回复及状态变更</string>
+    <string name="sdk_notif_all_caught_up">全部已读</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="other">%d 条未读更新</item>
+    </plurals>
 </resources>

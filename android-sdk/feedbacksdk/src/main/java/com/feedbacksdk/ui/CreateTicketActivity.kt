@@ -16,6 +16,8 @@ import com.feedbacksdk.R
 import com.feedbacksdk.internal.DraftStore
 import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.applySystemBarInsets
+import com.feedbacksdk.internal.constrainContentWidth
+import com.feedbacksdk.internal.setSubmitting
 import com.feedbacksdk.internal.priorityColor
 import com.feedbacksdk.internal.uriToCacheFile
 import com.google.android.material.appbar.AppBarLayout
@@ -77,6 +79,8 @@ class CreateTicketActivity : AppCompatActivity() {
         btnAttach = findViewById(R.id.btnAttach)
         rvAttachments = findViewById(R.id.rvAttachments)
         progressBar = findViewById(R.id.progressBar)
+        findViewById<View>(R.id.formContent).constrainContentWidth()
+        findViewById<View>(R.id.bottomBar).constrainContentWidth()
 
         // Each priority chip carries its priority color as a leading dot.
         mapOf(R.id.chipLow to "low", R.id.chipMedium to "medium", R.id.chipHigh to "high", R.id.chipCritical to "critical")
@@ -176,9 +180,10 @@ class CreateTicketActivity : AppCompatActivity() {
     }
 
     private fun setLoading(loading: Boolean) {
-        progressBar.visibility = if (loading) View.VISIBLE else View.GONE
-        btnSubmit.isEnabled = !loading
+        btnSubmit.setSubmitting(loading, R.string.sdk_submit)
         btnAttach.isEnabled = !loading
-        btnSubmit.visibility = if (loading) View.INVISIBLE else View.VISIBLE
+        editTitle.isEnabled = !loading
+        editDescription.isEnabled = !loading
+        for (i in 0 until chipGroupPriority.childCount) chipGroupPriority.getChildAt(i).isEnabled = !loading
     }
 }

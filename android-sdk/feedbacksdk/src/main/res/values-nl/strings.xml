@@ -163,4 +163,18 @@
         <item quantity="one">%d reactie</item>
         <item quantity="other">%d reacties</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Ticket</string>
+    <string name="sdk_notif_type_reply">Antwoord</string>
+    <string name="sdk_notif_type_feedback">Feedback</string>
+    <string name="sdk_notif_type_update">Update</string>
+    <string name="sdk_notif_type_mention">Vermelding</string>
+    <string name="sdk_notif_type_announcement">Aankondiging</string>
+    <string name="sdk_notif_hero_subtitle">Antwoorden en statuswijzigingen bij uw tickets en feedback</string>
+    <string name="sdk_notif_all_caught_up">Helemaal bijgewerkt</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d ongelezen update</item>
+        <item quantity="other">%d ongelezen updates</item>
+    </plurals>
 </resources>

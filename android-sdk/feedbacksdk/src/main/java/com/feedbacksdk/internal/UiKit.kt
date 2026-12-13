@@ -112,7 +112,7 @@ internal fun Context.dp(value: Int): Int = TypedValue.applyDimension(
     TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics
 ).toInt()
 
-private fun Context.isDarkSurface(): Boolean =
+internal fun Context.isDarkSurface(): Boolean =
     ColorUtils.calculateLuminance(resolveThemeColor(com.google.android.material.R.attr.colorSurface)) < 0.4
 
 /**
@@ -120,7 +120,7 @@ private fun Context.isDarkSurface(): Boolean =
  * and a text color that keeps ≥4.5:1 contrast on it. On light surfaces the
  * accent is darkened toward onSurface; dark-theme accents are already light.
  */
-private fun Context.tonalPair(@ColorInt accent: Int): Pair<Int, Int> {
+internal fun Context.tonalPair(@ColorInt accent: Int): Pair<Int, Int> {
     val dark = isDarkSurface()
     val bg = ColorUtils.setAlphaComponent(accent, if (dark) 0x38 else 0x24)
     val fg = if (dark) accent else ColorUtils.blendARGB(
@@ -329,5 +329,69 @@ internal object AttachmentGallery {
                 if (index == 0 && images.isEmpty()) 0 else gap
             container.addView(fileRow)
         }
+    }
+}
+
+// ── Layout helpers ───────────────────────────────────────────────────────────
+
+/** Max width of reading content on tablets / landscape; the rest becomes side margin. */
+internal const val SDK_MAX_CONTENT_WIDTH_DP = 640
+
+/**
+ * Adds symmetric horizontal padding so this view's content never grows wider
+ * than [maxDp] — keeps lists, forms and conversations readable on tablets
+ * and foldables. Uses the window width, so it is right after any
+ * configuration change (the activity is recreated).
+ */
+internal fun View.constrainContentWidth(maxDp: Int = SDK_MAX_CONTENT_WIDTH_DP) {
+    val extraDp = ((resources.configuration.screenWidthDp - maxDp) / 2).coerceAtLeast(0)
+    if (extraDp == 0) return
+    val extra = context.dp(extraDp)
+    setPaddingRelative(paddingStart + extra, paddingTop, paddingEnd + extra, paddingBottom)
+}
+
+/** Like [constrainContentWidth] but grows the side margins — for views that draw their own background. */
+internal fun View.constrainWidthWithMargins(maxDp: Int = SDK_MAX_CONTENT_WIDTH_DP) {
+    val extraDp = ((resources.configuration.screenWidthDp - maxDp) / 2).coerceAtLeast(0)
+    if (extraDp == 0) return
+    val lp = layoutParams as? ViewGroup.MarginLayoutParams ?: return
+    val extra = context.dp(extraDp)
+    lp.marginStart += extra
+    lp.marginEnd += extra
+    layoutParams = lp
+}
+
+/** Brand-colored pull-to-refresh spinner on a surface-colored disc (dark-mode friendly). */
+internal fun androidx.swiperefreshlayout.widget.SwipeRefreshLayout.applySdkColors() {
+    setColorSchemeColors(context.resolveThemeColor(androidx.appcompat.R.attr.colorPrimary))
+    setProgressBackgroundColorSchemeColor(
+        context.resolveThemeColor(com.google.android.material.R.attr.colorSurface)
+    )
+}
+
+/**
+ * Loading state for a primary button: keeps it in place (no layout jump),
+ * disables it, swaps the label for "Sending…" and shows an inline spinner.
+ */
+internal fun com.google.android.material.button.MaterialButton.setSubmitting(
+    submitting: Boolean,
+    @androidx.annotation.StringRes idleText: Int,
+) {
+    // Stay in the brand color (a disabled-grey button reads as "unavailable");
+    // just stop taps while the request runs.
+    isClickable = !submitting
+    if (submitting) {
+        val spec = com.google.android.material.progressindicator.CircularProgressIndicatorSpec(
+            context, null, 0,
+            com.google.android.material.R.style.Widget_Material3_CircularProgressIndicator_ExtraSmall,
+        )
+        spec.indicatorColors = intArrayOf(currentTextColor)
+        icon = com.google.android.material.progressindicator.IndeterminateDrawable
+            .createCircularDrawable(context, spec)
+        iconGravity = com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START
+        setText(R.string.sdk_sending)
+    } else {
+        icon = null
+        setText(idleText)
     }
 }

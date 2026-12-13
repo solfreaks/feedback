@@ -170,4 +170,18 @@
         <item quantity="one">%d جواب</item>
         <item quantity="other">%d جوابات</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">ٹکٹ</string>
+    <string name="sdk_notif_type_reply">جواب</string>
+    <string name="sdk_notif_type_feedback">رائے</string>
+    <string name="sdk_notif_type_update">اپ ڈیٹ</string>
+    <string name="sdk_notif_type_mention">تذکرہ</string>
+    <string name="sdk_notif_type_announcement">اعلان</string>
+    <string name="sdk_notif_hero_subtitle">آپ کے ٹکٹس اور آراء پر جوابات اور اسٹیٹس میں تبدیلیاں</string>
+    <string name="sdk_notif_all_caught_up">سب دیکھ لیا</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d غیر پڑھی اپ ڈیٹ</item>
+        <item quantity="other">%d غیر پڑھی اپ ڈیٹس</item>
+    </plurals>
 </resources>

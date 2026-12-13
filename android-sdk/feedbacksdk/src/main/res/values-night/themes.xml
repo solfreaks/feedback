@@ -20,6 +20,15 @@
         <item name="colorOutline">@color/sdk_outline</item>
         <item name="colorOutlineVariant">@color/sdk_outline</item>
 
+        <!-- M3 surface-container roles: popups, dialogs, lifted app bars -->
+        <item name="colorSurfaceContainerLowest">@color/sdk_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/sdk_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/sdk_surface_container_base</item>
+        <item name="colorSurfaceContainerHigh">@color/sdk_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/sdk_surface_container_highest</item>
+        <item name="colorSurfaceBright">@color/sdk_surface_container_bright</item>
+        <item name="colorSurfaceDim">@color/sdk_surface_container_dim</item>
+
         <item name="sdkColorStatusOpen">@color/sdk_status_open</item>
         <item name="sdkColorStatusInProgress">@color/sdk_status_in_progress</item>
         <item name="sdkColorStatusResolved">@color/sdk_status_resolved</item>

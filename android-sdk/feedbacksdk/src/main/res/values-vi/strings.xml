@@ -162,4 +162,17 @@
     <plurals name="sdk_replies_count">
         <item quantity="other">%d phản hồi</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Phiếu</string>
+    <string name="sdk_notif_type_reply">Trả lời</string>
+    <string name="sdk_notif_type_feedback">Phản hồi</string>
+    <string name="sdk_notif_type_update">Cập nhật</string>
+    <string name="sdk_notif_type_mention">Nhắc đến</string>
+    <string name="sdk_notif_type_announcement">Thông báo</string>
+    <string name="sdk_notif_hero_subtitle">Trả lời và thay đổi trạng thái của phiếu và phản hồi của bạn</string>
+    <string name="sdk_notif_all_caught_up">Đã xem hết</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="other">%d cập nhật chưa đọc</item>
+    </plurals>
 </resources>

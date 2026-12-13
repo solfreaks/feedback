@@ -163,4 +163,18 @@
         <item quantity="one">%d ప్రత్యుత్తరం</item>
         <item quantity="other">%d ప్రత్యుత్తరాలు</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">టిక్కెట్</string>
+    <string name="sdk_notif_type_reply">ప్రత్యుత్తరం</string>
+    <string name="sdk_notif_type_feedback">అభిప్రాయం</string>
+    <string name="sdk_notif_type_update">అప్‌డేట్</string>
+    <string name="sdk_notif_type_mention">ప్రస్తావన</string>
+    <string name="sdk_notif_type_announcement">ప్రకటన</string>
+    <string name="sdk_notif_hero_subtitle">మీ టిక్కెట్లు, అభిప్రాయాలపై ప్రత్యుత్తరాలు మరియు స్టేటస్ మార్పులు</string>
+    <string name="sdk_notif_all_caught_up">అన్నీ చూశారు</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d చదవని అప్‌డేట్</item>
+        <item quantity="other">%d చదవని అప్‌డేట్‌లు</item>
+    </plurals>
 </resources>

@@ -174,4 +174,22 @@
         <item quantity="many">%d ردًا</item>
         <item quantity="other">%d رد</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">تذكرة</string>
+    <string name="sdk_notif_type_reply">رد</string>
+    <string name="sdk_notif_type_feedback">ملاحظات</string>
+    <string name="sdk_notif_type_update">تحديث</string>
+    <string name="sdk_notif_type_mention">إشارة</string>
+    <string name="sdk_notif_type_announcement">إعلان</string>
+    <string name="sdk_notif_hero_subtitle">الردود وتغييرات الحالة على تذاكرك وملاحظاتك</string>
+    <string name="sdk_notif_all_caught_up">اطّلعت على كل شيء</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="zero">لا توجد تحديثات غير مقروءة</item>
+        <item quantity="one">تحديث واحد غير مقروء</item>
+        <item quantity="two">تحديثان غير مقروءين</item>
+        <item quantity="few">%d تحديثات غير مقروءة</item>
+        <item quantity="many">%d تحديثًا غير مقروء</item>
+        <item quantity="other">%d تحديث غير مقروء</item>
+    </plurals>
 </resources>

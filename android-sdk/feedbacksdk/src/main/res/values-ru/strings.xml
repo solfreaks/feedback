@@ -165,4 +165,20 @@
         <item quantity="many">%d ответов</item>
         <item quantity="other">%d ответа</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Тикет</string>
+    <string name="sdk_notif_type_reply">Ответ</string>
+    <string name="sdk_notif_type_feedback">Отзыв</string>
+    <string name="sdk_notif_type_update">Обновление</string>
+    <string name="sdk_notif_type_mention">Упоминание</string>
+    <string name="sdk_notif_type_announcement">Объявление</string>
+    <string name="sdk_notif_hero_subtitle">Ответы и изменения статуса по вашим тикетам и отзывам</string>
+    <string name="sdk_notif_all_caught_up">Всё прочитано</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d непрочитанное обновление</item>
+        <item quantity="few">%d непрочитанных обновления</item>
+        <item quantity="many">%d непрочитанных обновлений</item>
+        <item quantity="other">%d непрочитанного обновления</item>
+    </plurals>
 </resources>

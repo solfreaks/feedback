@@ -163,4 +163,18 @@
         <item quantity="one">%d απάντηση</item>
         <item quantity="other">%d απαντήσεις</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Αίτημα</string>
+    <string name="sdk_notif_type_reply">Απάντηση</string>
+    <string name="sdk_notif_type_feedback">Σχόλια</string>
+    <string name="sdk_notif_type_update">Ενημέρωση</string>
+    <string name="sdk_notif_type_mention">Αναφορά</string>
+    <string name="sdk_notif_type_announcement">Ανακοίνωση</string>
+    <string name="sdk_notif_hero_subtitle">Απαντήσεις και αλλαγές κατάστασης στα αιτήματα και τα σχόλιά σας</string>
+    <string name="sdk_notif_all_caught_up">Είστε ενήμεροι</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d μη αναγνωσμένη ενημέρωση</item>
+        <item quantity="other">%d μη αναγνωσμένες ενημερώσεις</item>
+    </plurals>
 </resources>

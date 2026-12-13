@@ -21,9 +21,12 @@ import com.feedbacksdk.internal.ConnectivityMonitor
 import com.feedbacksdk.internal.SdkResult
 import com.feedbacksdk.internal.StatusBanner
 import com.feedbacksdk.internal.UnreadStore
+import com.feedbacksdk.internal.applySdkColors
 import com.feedbacksdk.internal.applySystemBarInsets
+import com.feedbacksdk.internal.constrainContentWidth
+import com.feedbacksdk.internal.constrainWidthWithMargins
 import com.feedbacksdk.internal.relativeTime
-import com.feedbacksdk.internal.resolveThemeColor
+import com.feedbacksdk.internal.tonalPair
 import com.feedbacksdk.models.Announcement
 import com.feedbacksdk.models.Notification
 import androidx.core.view.ViewCompat
@@ -69,6 +72,10 @@ class NotificationsActivity : AppCompatActivity() {
     private lateinit var btnGoogleSignIn: View
     private lateinit var statusBanner: android.widget.LinearLayout
     private lateinit var tabs: TabLayout
+    private lateinit var heroCard: View
+    private lateinit var tvHeroTitle: TextView
+    private lateinit var ivHeroIcon: ImageView
+    private lateinit var btnHeroMarkAll: View
     private lateinit var toolbar: MaterialToolbar
 
     private val activityItems = mutableListOf<Notification>()
@@ -105,23 +112,35 @@ class NotificationsActivity : AppCompatActivity() {
         applySystemBarInsets(topView = appBar, bottomView = bottomNav)
         bottomNav.selectedItemId = R.id.nav_notifications
         bottomNav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_tickets -> { FeedbackSDK.openTicketList(this); true }
-                R.id.nav_feedback -> { FeedbackSDK.openFeedbackList(this); true }
-                else -> true
+            // Bring an existing list screen forward instead of stacking a new
+            // copy on every tap, and keep "Notifications" highlighted here
+            // (returning false) so it's still right when the user comes back.
+            val target = when (item.itemId) {
+                R.id.nav_tickets -> TicketListActivity::class.java
+                R.id.nav_feedback -> FeedbackListActivity::class.java
+                else -> null
             }
+            if (target != null) {
+                startActivity(
+                    android.content.Intent(this, target)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                )
+                overridePendingTransition(0, 0)
+            }
+            target == null
         }
 
         recycler = findViewById(R.id.recyclerView)
         shimmerContainer = findViewById<View>(R.id.shimmerContainer) as com.facebook.shimmer.ShimmerFrameLayout
         swipeRefresh = findViewById<View>(R.id.swipeRefresh) as androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         swipeRefresh.setOnRefreshListener { load() }
+        swipeRefresh.applySdkColors()
 
-        // Keep list items visible above the bottom nav
-        ViewCompat.setOnApplyWindowInsetsListener(recycler) { v, insets ->
-            val nav = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            v.updatePadding(bottom = nav + resources.getDimensionPixelSize(R.dimen.sdk_fab_margin))
-            insets
+        // Keep the last rows scrollable clear of the bottom nav. Its measured
+        // height already includes the navigation-bar inset padding.
+        bottomNav.addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
+            recycler.updatePadding(bottom = (bottom - top) + resources.getDimensionPixelSize(R.dimen.sdk_fab_margin) / 2)
         }
 
         emptyState = findViewById(R.id.emptyState)
@@ -138,9 +157,16 @@ class NotificationsActivity : AppCompatActivity() {
 
         statusBanner = findViewById(R.id.statusBanner)
         tabs = findViewById(R.id.tabs)
+        heroCard = findViewById(R.id.heroCard)
+        tvHeroTitle = findViewById(R.id.tvHeroTitle)
+        ivHeroIcon = findViewById(R.id.ivHeroIcon)
+        btnHeroMarkAll = findViewById(R.id.btnHeroMarkAll)
+        btnHeroMarkAll.setOnClickListener { markAllRead() }
+        heroCard.constrainWidthWithMargins()
         ConnectivityMonitor.addListener(connectivityListener)
 
         recycler.layoutManager = LinearLayoutManager(this)
+        recycler.constrainContentWidth()
         recycler.adapter = unifiedAdapter
         attachSwipeToDismiss()
 
@@ -172,6 +198,7 @@ class NotificationsActivity : AppCompatActivity() {
     }
 
     private fun showLoginPrompt() {
+        heroCard.visibility = View.GONE
         shimmerContainer.visibility = View.GONE
         recycler.visibility = View.GONE
         emptyState.visibility = View.VISIBLE
@@ -266,8 +293,24 @@ class NotificationsActivity : AppCompatActivity() {
     }
 
     private fun updateMarkAllReadVisibility() {
-        val hasUnread = activityItems.any { !it.isRead }
-        toolbar.menu.findItem(R.id.action_mark_all_read)?.isVisible = hasUnread
+        val unread = activityItems.count { !it.isRead }
+        toolbar.menu.findItem(R.id.action_mark_all_read)?.isVisible = unread > 0
+        updateHero(unread)
+    }
+
+    /** Header card: "N unread updates" + Mark all read, or "All caught up". */
+    private fun updateHero(unread: Int) {
+        val hasAnything = activityItems.isNotEmpty() || announcementItems.isNotEmpty()
+        heroCard.visibility = if (FeedbackSDK.isLoggedIn && hasAnything) View.VISIBLE else View.GONE
+        if (unread > 0) {
+            tvHeroTitle.text = resources.getQuantityString(R.plurals.sdk_unread_updates, unread, unread)
+            ivHeroIcon.setImageResource(R.drawable.sdk_ic_bell)
+            btnHeroMarkAll.visibility = View.VISIBLE
+        } else {
+            tvHeroTitle.setText(R.string.sdk_notif_all_caught_up)
+            ivHeroIcon.setImageResource(R.drawable.sdk_ic_check_circle)
+            btnHeroMarkAll.visibility = View.GONE
+        }
     }
 
     private fun renderCurrent() {
@@ -288,11 +331,20 @@ class NotificationsActivity : AppCompatActivity() {
             tvEmptyTitle.setText(R.string.sdk_no_notifications)
             tvEmptySubtitle.setText(R.string.sdk_no_notifications_subtitle)
             ivEmptyIcon.setImageResource(R.drawable.sdk_ic_bell)
+            tintEmptyIcon(R.color.sdk_notif_blue)
         } else {
             tvEmptyTitle.setText(R.string.sdk_no_announcements)
             tvEmptySubtitle.setText(R.string.sdk_no_announcements_subtitle)
             ivEmptyIcon.setImageResource(R.drawable.sdk_ic_megaphone)
+            tintEmptyIcon(R.color.sdk_notif_rose)
         }
+    }
+
+    private fun tintEmptyIcon(@androidx.annotation.ColorRes colorRes: Int) {
+        val accent = androidx.core.content.ContextCompat.getColor(this, colorRes)
+        val (bg, _) = tonalPair(accent)
+        ivEmptyIcon.imageTintList = android.content.res.ColorStateList.valueOf(accent)
+        (ivEmptyIcon.parent as View).backgroundTintList = android.content.res.ColorStateList.valueOf(bg)
     }
 
     private fun buildGroupedRows(items: List<Row>, dateOf: (Row) -> String): List<Row> {
@@ -475,21 +527,13 @@ class NotificationsActivity : AppCompatActivity() {
             holder.tvTitle.text = n.title
             holder.tvBody.text = n.message
             holder.tvTime.text = relativeTime(n.createdAt)
-            holder.unreadDot.visibility = if (n.isRead) View.INVISIBLE else View.VISIBLE
-
-            styleRead(holder, unread = !n.isRead)
-
-            // Icon based on notification type hint from title/link
-            val iconRes = iconForNotification(n)
-            holder.ivIcon.setImageResource(iconRes)
-
+            val style = NotificationStyle.of(n)
+            style.apply(holder.itemView, unread = !n.isRead)
             holder.itemView.setOnClickListener { handleActivityClick(n) }
-            holder.itemView.contentDescription = buildString {
-                if (!n.isRead) append(getString(R.string.sdk_unread_indicator) + ". ")
-                append(n.title)
-                append(". ")
-                append(n.message)
-            }
+            holder.itemView.contentDescription = listOfNotNull(
+                if (!n.isRead) getString(R.string.sdk_unread_indicator) else null,
+                getString(style.label), n.title, n.message, holder.tvTime.text,
+            ).joinToString(". ")
         }
 
         private fun bindAnnouncement(holder: NotifVH, a: Announcement) {
@@ -498,41 +542,12 @@ class NotificationsActivity : AppCompatActivity() {
             holder.tvTime.text = relativeTime(a.createdAt)
             val seenAt = UnreadStore.lastAnnouncementSeenAt()
             val unread = seenAt == null || a.createdAt > seenAt
-            holder.unreadDot.visibility = if (unread) View.VISIBLE else View.INVISIBLE
-            styleRead(holder, unread)
-            holder.ivIcon.setImageResource(R.drawable.sdk_ic_megaphone)
+            NotificationStyle.ANNOUNCEMENT.apply(holder.itemView, unread)
             holder.itemView.setOnClickListener { handleAnnouncementClick(a) }
-            holder.itemView.contentDescription = buildString {
-                if (unread) append(getString(R.string.sdk_unread_indicator) + ". ")
-                append(a.title)
-                append(". ")
-                append(a.body)
-            }
-        }
-
-        /**
-         * Unread rows get a bold title and a faint brand tint; read rows stay
-         * at full opacity (dimming them hurt contrast) with a regular title.
-         */
-        private fun styleRead(holder: NotifVH, unread: Boolean) {
-            val ctx = holder.itemView.context
-            holder.tvTitle.setTypeface(null,
-                if (unread) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-            val surface = ctx.resolveThemeColor(com.google.android.material.R.attr.colorSurface)
-            val tint = ctx.resolveThemeColor(com.google.android.material.R.attr.colorPrimaryContainer)
-            (holder.itemView as androidx.cardview.widget.CardView).setCardBackgroundColor(
-                if (unread) androidx.core.graphics.ColorUtils.blendARGB(surface, tint, 0.4f) else surface
-            )
-        }
-
-        private fun iconForNotification(n: Notification): Int {
-            val hint = (n.title + " " + (n.link ?: "")).lowercase()
-            return when {
-                "ticket" in hint -> R.drawable.sdk_ic_ticket
-                "feedback" in hint -> R.drawable.sdk_ic_megaphone
-                "comment" in hint || "reply" in hint -> R.drawable.sdk_ic_chat
-                else -> R.drawable.sdk_ic_bell
-            }
+            holder.itemView.contentDescription = listOfNotNull(
+                if (unread) getString(R.string.sdk_unread_indicator) else null,
+                getString(R.string.sdk_notif_type_announcement), a.title, a.body, holder.tvTime.text,
+            ).joinToString(". ")
         }
 
         override fun getItemCount(): Int = rows.size

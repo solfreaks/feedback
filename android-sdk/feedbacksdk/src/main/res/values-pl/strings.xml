@@ -165,4 +165,20 @@
         <item quantity="many">%d odpowiedzi</item>
         <item quantity="other">%d odpowiedzi</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">Zgłoszenie</string>
+    <string name="sdk_notif_type_reply">Odpowiedź</string>
+    <string name="sdk_notif_type_feedback">Opinia</string>
+    <string name="sdk_notif_type_update">Aktualizacja</string>
+    <string name="sdk_notif_type_mention">Wzmianka</string>
+    <string name="sdk_notif_type_announcement">Ogłoszenie</string>
+    <string name="sdk_notif_hero_subtitle">Odpowiedzi i zmiany statusu Twoich zgłoszeń i opinii</string>
+    <string name="sdk_notif_all_caught_up">Wszystko przeczytane</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d nieprzeczytana aktualizacja</item>
+        <item quantity="few">%d nieprzeczytane aktualizacje</item>
+        <item quantity="many">%d nieprzeczytanych aktualizacji</item>
+        <item quantity="other">%d nieprzeczytanej aktualizacji</item>
+    </plurals>
 </resources>

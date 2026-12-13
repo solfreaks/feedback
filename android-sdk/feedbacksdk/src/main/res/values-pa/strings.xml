@@ -163,4 +163,18 @@
         <item quantity="one">%d ਜਵਾਬ</item>
         <item quantity="other">%d ਜਵਾਬ</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">ਟਿਕਟ</string>
+    <string name="sdk_notif_type_reply">ਜਵਾਬ</string>
+    <string name="sdk_notif_type_feedback">ਫੀਡਬੈਕ</string>
+    <string name="sdk_notif_type_update">ਅੱਪਡੇਟ</string>
+    <string name="sdk_notif_type_mention">ਜ਼ਿਕਰ</string>
+    <string name="sdk_notif_type_announcement">ਐਲਾਨ</string>
+    <string name="sdk_notif_hero_subtitle">ਤੁਹਾਡੀਆਂ ਟਿਕਟਾਂ ਅਤੇ ਫੀਡਬੈਕ ਉੱਤੇ ਜਵਾਬ ਅਤੇ ਸਥਿਤੀ ਵਿੱਚ ਬਦਲਾਅ</string>
+    <string name="sdk_notif_all_caught_up">ਸਭ ਦੇਖ ਲਿਆ</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d ਨਾ-ਪੜ੍ਹਿਆ ਅੱਪਡੇਟ</item>
+        <item quantity="other">%d ਨਾ-ਪੜ੍ਹੇ ਅੱਪਡੇਟ</item>
+    </plurals>
 </resources>

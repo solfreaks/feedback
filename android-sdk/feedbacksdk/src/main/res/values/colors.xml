@@ -40,4 +40,29 @@
     <color name="sdk_border">@color/sdk_outline</color>
     <color name="sdk_error">#EF4444</color>
     <color name="sdk_success">@color/sdk_status_resolved</color>
+
+    <!-- M3 surface-container roles (menus, dialogs, lifted app bar). Without
+         these Material falls back to its purple baseline. -->
+    <color name="sdk_surface_container_lowest">#FFFFFF</color>
+    <color name="sdk_surface_container_low">#F8FAFC</color>
+    <color name="sdk_surface_container_base">#F1F5F9</color>
+    <color name="sdk_surface_container_high">#EBF0F5</color>
+    <color name="sdk_surface_container_highest">#E2E8F0</color>
+    <color name="sdk_surface_container_bright">#FFFFFF</color>
+    <color name="sdk_surface_container_dim">#DCE3EB</color>
+
+    <!-- Notification type palette (icon circles, type pills, unread stripe) and
+         the header card gradient. Override any of these to re-skin. -->
+    <color name="sdk_notif_blue">#2563EB</color>
+    <color name="sdk_notif_violet">#7C3AED</color>
+    <color name="sdk_notif_green">#059669</color>
+    <color name="sdk_notif_amber">#D97706</color>
+    <color name="sdk_notif_orange">#EA580C</color>
+    <color name="sdk_notif_teal">#0D9488</color>
+    <color name="sdk_notif_pink">#DB2777</color>
+    <color name="sdk_notif_rose">#E11D48</color>
+    <color name="sdk_notif_slate">#64748B</color>
+    <color name="sdk_notif_hero_start">#EEF4FF</color>
+    <color name="sdk_notif_hero_end">#F4EFFF</color>
+    <color name="sdk_notif_hero_stroke">#DCE5FB</color>
 </resources>

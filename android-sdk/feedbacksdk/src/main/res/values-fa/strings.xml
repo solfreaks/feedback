@@ -163,4 +163,18 @@
         <item quantity="one">%d پاسخ</item>
         <item quantity="other">%d پاسخ</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">تیکت</string>
+    <string name="sdk_notif_type_reply">پاسخ</string>
+    <string name="sdk_notif_type_feedback">بازخورد</string>
+    <string name="sdk_notif_type_update">به‌روزرسانی</string>
+    <string name="sdk_notif_type_mention">اشاره</string>
+    <string name="sdk_notif_type_announcement">اطلاعیه</string>
+    <string name="sdk_notif_hero_subtitle">پاسخ‌ها و تغییرات وضعیت تیکت‌ها و بازخوردهای شما</string>
+    <string name="sdk_notif_all_caught_up">همه را دیده‌اید</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="one">%d به‌روزرسانی خوانده‌نشده</item>
+        <item quantity="other">%d به‌روزرسانی خوانده‌نشده</item>
+    </plurals>
 </resources>

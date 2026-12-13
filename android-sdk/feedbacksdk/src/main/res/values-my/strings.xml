@@ -162,4 +162,17 @@
     <plurals name="sdk_replies_count">
         <item quantity="other">ပြန်စာ %d ခု</item>
     </plurals>
+
+    <!-- UI refresh: notifications -->
+    <string name="sdk_notif_type_ticket">တိကက်</string>
+    <string name="sdk_notif_type_reply">အကြောင်းပြန်ချက်</string>
+    <string name="sdk_notif_type_feedback">အကြံပြုချက်</string>
+    <string name="sdk_notif_type_update">အပ်ဒိတ်</string>
+    <string name="sdk_notif_type_mention">ဖော်ပြချက်</string>
+    <string name="sdk_notif_type_announcement">ကြေညာချက်</string>
+    <string name="sdk_notif_hero_subtitle">သင့်တိကက်များနှင့် အကြံပြုချက်များအတွက် အကြောင်းပြန်ချက်များနှင့် အခြေအနေပြောင်းလဲမှုများ</string>
+    <string name="sdk_notif_all_caught_up">အားလုံးကြည့်ပြီးပြီ</string>
+    <plurals name="sdk_unread_updates">
+        <item quantity="other">မဖတ်ရသေးသော အပ်ဒိတ် %d ခု</item>
+    </plurals>
 </resources>

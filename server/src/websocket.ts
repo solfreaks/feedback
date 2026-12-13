@@ -1,15 +1,13 @@
 import { Server as HttpServer } from "http";
 import { WebSocketServer, WebSocket } from "ws";
-import jwt from "jsonwebtoken";
-import { config } from "./config";
-import type { AuthUser } from "./middleware/auth";
+import { resolveUserFromToken } from "./middleware/auth";
 
 const clients = new Map<string, Set<WebSocket>>();
 
 export function setupWebSocket(server: HttpServer) {
   const wss = new WebSocketServer({ server, path: "/ws" });
 
-  wss.on("connection", (ws, req) => {
+  wss.on("connection", async (ws, req) => {
     // Authenticate via query param token
     const url = new URL(req.url || "", `http://${req.headers.host}`);
     const token = url.searchParams.get("token");
@@ -20,7 +18,15 @@ export function setupWebSocket(server: HttpServer) {
     }
 
     try {
-      const user = jwt.verify(token, config.jwtSecret) as AuthUser;
+      const user = await resolveUserFromToken(token);
+      if (!user) {
+        ws.close(4002, "Invalid token");
+        return;
+      }
+      if (user.isBanned) {
+        ws.close(4003, "Account is banned");
+        return;
+      }
       const userId = user.id;
 
       // Register client

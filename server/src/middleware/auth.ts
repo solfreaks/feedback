@@ -88,6 +88,10 @@ export async function googleAuth(req: Request, res: Response) {
       },
     });
 
+    if (user.isBanned) {
+      return res.status(403).json({ error: "Account is banned" });
+    }
+
     const token = signToken(user);
     return res.json({ token, user: { id: user.id, email: user.email, name: user.name, role: user.role, avatarUrl: user.avatarUrl } });
   } catch (err) {
@@ -115,6 +119,9 @@ export async function adminLogin(req: Request, res: Response) {
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) {
       return res.status(401).json({ error: "Invalid email or password" });
+    }
+    if (user.isBanned) {
+      return res.status(403).json({ error: "Account is banned" });
     }
 
     const token = signToken(user);
@@ -181,24 +188,51 @@ export async function changePassword(req: Request, res: Response) {
   }
 }
 
-export function authenticate(req: Request, res: Response, next: NextFunction) {
+/**
+ * Verify a JWT and load the user's current state from the database.
+ * Returns null if the token is invalid or the user no longer exists.
+ * Role/name/email come from the DB, not the token, so role changes take
+ * effect immediately instead of when the 7-day token expires.
+ */
+export async function resolveUserFromToken(
+  token: string
+): Promise<(AuthUser & { isBanned: boolean }) | null> {
+  let decoded: AuthUser;
+  try {
+    decoded = jwt.verify(token, config.jwtSecret) as AuthUser;
+  } catch {
+    return null;
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: decoded.id },
+    select: { id: true, email: true, name: true, role: true, isBanned: true },
+  });
+  return user;
+}
+
+export async function authenticate(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith("Bearer ")) {
     return res.status(401).json({ error: "Missing or invalid authorization header" });
   }
 
   try {
-    const decoded = jwt.verify(header.slice(7), config.jwtSecret) as AuthUser;
-    req.user = decoded;
+    const user = await resolveUserFromToken(header.slice(7));
+    if (!user) {
+      return res.status(401).json({ error: "Invalid or expired token" });
+    }
+    if (user.isBanned) {
+      return res.status(403).json({ error: "Account is banned" });
+    }
 
-    // Update lastActiveAt and check ban (non-blocking)
-    prisma.user.findUnique({ where: { id: decoded.id }, select: { isBanned: true } }).then((user) => {
-      if (user?.isBanned) return; // Will be caught on next request
-      prisma.user.update({ where: { id: decoded.id }, data: { lastActiveAt: new Date() } }).catch(() => {});
-    });
+    req.user = { id: user.id, email: user.email, name: user.name, role: user.role };
+
+    // Track activity (non-blocking)
+    prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } }).catch(() => {});
 
     next();
-  } catch {
-    return res.status(401).json({ error: "Invalid or expired token" });
+  } catch (err) {
+    console.error("Authentication error:", err);
+    return res.status(500).json({ error: "Internal server error" });
   }
 }

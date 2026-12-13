@@ -1,23 +1,14 @@
 import { Router, Request, Response } from "express";
-import multer from "multer";
 import path from "path";
 import { authenticate } from "../middleware/auth";
 import { validateAppKey } from "../middleware/appKey";
 import * as feedbackService from "../services/feedback.service";
 import { config } from "../config";
+import { attachmentUpload } from "../utils/upload";
 
 const router = Router();
 
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: config.uploadDir,
-    filename: (_req, file, cb) => {
-      const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-      cb(null, `${unique}${path.extname(file.originalname)}`);
-    },
-  }),
-  limits: { fileSize: 10 * 1024 * 1024 },
-});
+const upload = attachmentUpload;
 
 router.use(authenticate, validateAppKey);
 

@@ -110,7 +110,16 @@ SMTP_FROM="support@yourdomain.com"
 
 # File uploads
 UPLOAD_DIR="./uploads"
+
+# Optional: extra browser origins allowed to call the API (comma-separated).
+# Not needed when the admin panel is served from the same domain via /api.
+# CORS_ORIGINS="https://admin.example.com"
+
+# Optional: which proxies to trust for client IPs (default "loopback" = Nginx on this box)
+# TRUST_PROXY="loopback"
 ```
+
+> **JWT_SECRET is required.** The server refuses to start if it is missing or still a placeholder value.
 
 > **Per-app email:** Each app can override the global SMTP settings with its own sender email and/or its own SMTP server. Configure these in the admin panel under app settings.
 
@@ -230,11 +239,13 @@ server {
         proxy_set_header Host $host;
     }
 
-    # Uploaded files
+    # Uploaded files — proxied to the API so it can apply its security headers
+    # (nosniff, sandbox CSP, force-download for non-images). Don't serve this
+    # folder directly from disk: user uploads must never render as HTML.
     location /uploads/ {
-        alias /root/feedback/server/uploads/;
+        proxy_pass http://127.0.0.1:3000/uploads/;
+        proxy_set_header Host $host;
         expires 30d;
-        add_header Cache-Control "public, immutable";
     }
 
     client_max_body_size 10M;

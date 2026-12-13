@@ -1,7 +1,6 @@
 import { Router, Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
-import multer from "multer";
 import path from "path";
 import fs from "fs";
 import https from "https";
@@ -13,6 +12,7 @@ import * as feedbackService from "../services/feedback.service";
 import * as userService from "../services/user.service";
 import * as emailService from "../services/email.service";
 import { config } from "../config";
+import { attachmentUpload, imageUpload } from "../utils/upload";
 import { toCsv } from "../utils/csv";
 import * as announcementService from "../services/announcement.service";
 import { resolveMentions } from "../utils/mentions";
@@ -28,16 +28,7 @@ function deleteUploadedFile(fileUrl: string) {
   } catch { /* ignore */ }
 }
 
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: config.uploadDir,
-    filename: (_req, file, cb) => {
-      const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-      cb(null, `${unique}${path.extname(file.originalname)}`);
-    },
-  }),
-  limits: { fileSize: 10 * 1024 * 1024 },
-});
+const upload = attachmentUpload;
 
 router.use(authenticate, adminGuard);
 
@@ -655,7 +646,7 @@ router.patch("/apps/:id", async (req: Request, res: Response) => {
 });
 
 // Upload app icon
-router.post("/apps/:id/icon", upload.single("file"), async (req: Request, res: Response) => {
+router.post("/apps/:id/icon", imageUpload.single("file"), async (req: Request, res: Response) => {
   try {
     if (!req.file) return res.status(400).json({ error: "file is required" });
     const app = await prisma.app.update({
@@ -1162,7 +1153,7 @@ router.patch("/profile", async (req: Request, res: Response) => {
 });
 
 // Upload avatar
-router.post("/profile/avatar", upload.single("file"), async (req: Request, res: Response) => {
+router.post("/profile/avatar", imageUpload.single("file"), async (req: Request, res: Response) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
     const avatarUrl = `/uploads/${req.file.filename}`;

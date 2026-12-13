@@ -6,3 +6,10 @@ export function adminGuard(req: Request, res: Response, next: NextFunction) {
   }
   next();
 }
+
+export function superAdminGuard(req: Request, res: Response, next: NextFunction) {
+  if (!req.user || req.user.role !== "super_admin") {
+    return res.status(403).json({ error: "Super admin access required" });
+  }
+  next();
+}

@@ -123,18 +123,22 @@ open class FeedbackFirebaseService : com.google.firebase.messaging.FirebaseMessa
             }
         }
 
-        // Use a TaskStackBuilder so pressing Back from the detail screen
-        // returns to NotificationsActivity (expected behavior for deep links).
-        val pendingIntent = TaskStackBuilder.create(this)
-            .addNextIntentWithParentStack(tapIntent)
-            .getPendingIntent(
-                0,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
         // Stable-ish id derived from messageId so repeat sends replace instead
         // of stacking. Falls back to current-millis for truly unique messages.
         val notifId = (idKey?.hashCode() ?: System.currentTimeMillis().toInt())
+
+        // Put the host app's launcher screen under the detail screen, so Back
+        // lands in the app instead of on the home screen (TaskStackBuilder
+        // clears the task). The request code must be unique per notification:
+        // PendingIntents are matched without their extras, so a shared code
+        // made every ticket notification open whichever ticket arrived last.
+        val stack = TaskStackBuilder.create(this)
+        packageManager.getLaunchIntentForPackage(packageName)?.let { stack.addNextIntent(it) }
+        stack.addNextIntent(tapIntent)
+        val pendingIntent = stack.getPendingIntent(
+            notifId,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val icon = applicationInfo.icon.takeIf { it != 0 }
             ?: android.R.drawable.ic_dialog_info

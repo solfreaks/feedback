@@ -195,6 +195,15 @@ export async function addComment(data: {
       // Notify ticket creator (if commenter is not the creator)
       if (ticket.userId !== data.userId) {
         notifyNewComment(ticket.user.email, ticket.title, comment.user.name, ticket.app);
+        // In-app row (Activity tab + bell badge) alongside the push, so the
+        // reply shows up in the SDK's notifications screen and opens the ticket.
+        createNotification({
+          userId: ticket.userId,
+          type: "new_comment",
+          title: "New Reply",
+          message: `${comment.user.name} replied to "${ticket.title}"`,
+          link: `/tickets/${data.ticketId}`,
+        }).catch((err) => console.warn("createNotification (new_comment) failed:", err));
         // FCM push to ticket creator
         sendPushToUser(ticket.userId, ticket.appId, {
           title: "New Comment",
@@ -309,6 +318,15 @@ export async function updateTicket(
   // Notify on status change
   if (updates.status && updates.status !== current.status) {
     notifyStatusChange(current.user.email, current.title, current.status, updates.status, current.app);
+    if (current.userId !== changedBy) {
+      createNotification({
+        userId: current.userId,
+        type: "ticket_update",
+        title: "Ticket Updated",
+        message: `Your ticket "${current.title}" is now ${updates.status.replace("_", " ")}`,
+        link: `/tickets/${ticketId}`,
+      }).catch((err) => console.warn("createNotification (ticket_update) failed:", err));
+    }
     // FCM push to ticket creator
     sendPushToUser(current.userId, current.appId, {
       title: "Ticket Updated",

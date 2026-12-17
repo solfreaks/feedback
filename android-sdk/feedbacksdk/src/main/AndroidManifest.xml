@@ -60,6 +60,12 @@
             android:name=".ui.NotificationsActivity"
             android:theme="@style/FeedbackSDK.Theme"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.GoogleSignInActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboardHidden"
+            android:exported="false" />
     </application>
 
 </manifest>

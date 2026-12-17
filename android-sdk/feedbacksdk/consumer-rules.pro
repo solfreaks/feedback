@@ -74,6 +74,10 @@
 -keep class com.feedbacksdk.ui.FeedbackDetailActivity { public <init>(); }
 -keep class com.feedbacksdk.ui.NotificationsActivity { public <init>(); }
 -keep class com.feedbacksdk.ui.AttachmentViewerActivity { public <init>(); }
+-keep class com.feedbacksdk.ui.GoogleSignInActivity { public <init>(); }
+
+# Credential Manager finds its Play services provider by class name
+-keep class androidx.credentials.playservices.** { *; }
 
 # -----------------------------------------------------------------------------
 # Custom views — may be inflated from XML (requires 2-arg and 3-arg constructors)

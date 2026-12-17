@@ -107,8 +107,11 @@ dependencies {
     // Shimmer loading placeholders
     implementation("com.facebook.shimmer:shimmer:0.5.0")
 
-    // Google Sign-In
-    implementation("com.google.android.gms:play-services-auth:21.5.1")
+    // Google Sign-In through Credential Manager. Never use com.google.android.gms.auth.api.signin:
+    // play-services-auth 22 removed GoogleSignIn, so host apps on 22 crashed at sign-in.
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     // Firebase Cloud Messaging (optional — users add this dependency)
     compileOnly("com.google.firebase:firebase-messaging:25.0.1")

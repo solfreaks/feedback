@@ -23,8 +23,7 @@ import com.feedbacksdk.ui.FeedbackListActivity
 import com.feedbacksdk.ui.TicketDetailActivity
 import com.feedbacksdk.ui.TicketListActivity
 import com.feedbacksdk.ui.CreateTicketActivity
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.feedbacksdk.ui.GoogleSignInActivity
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -144,31 +143,26 @@ object FeedbackSDK {
      * Get Google Sign-In intent. Launch this with an ActivityResultLauncher,
      * then pass the result to [handleGoogleSignInResult].
      */
-    @Suppress("DEPRECATION")
     fun getGoogleSignInIntent(activity: Activity): Intent {
         checkInit()
         val clientId = googleClientId ?: throw IllegalStateException(
             "Google Client ID not set. Pass it in FeedbackSDK.initialize() or configure it in the admin panel."
         )
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(clientId)
-            .requestEmail()
-            .build()
-        val client = GoogleSignIn.getClient(activity, gso)
-        return client.signInIntent
+        return Intent(activity, GoogleSignInActivity::class.java)
+            .putExtra(GoogleSignInActivity.EXTRA_CLIENT_ID, clientId)
     }
 
     /**
      * Handle the result from Google Sign-In.
      * Call this from your ActivityResultLauncher callback.
      */
-    @Suppress("DEPRECATION")
     suspend fun handleGoogleSignInResult(data: Intent?): SdkResult<AuthResponse> {
         checkInit()
         return try {
-            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
-            val account = task.result
-            val idToken = account.idToken ?: return SdkResult.Error("Failed to get ID token")
+            val idToken = data?.getStringExtra(GoogleSignInActivity.EXTRA_ID_TOKEN)
+                ?: return SdkResult.Error(
+                    data?.getStringExtra(GoogleSignInActivity.EXTRA_ERROR) ?: "Sign-in cancelled"
+                )
 
             val response = ApiClient.getApi().googleSignIn(mapOf("idToken" to idToken))
             val result = response.toResult()

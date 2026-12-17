@@ -40,21 +40,21 @@ In your app's **`build.gradle.kts`**:
 
 ```kotlin
 dependencies {
-    implementation("com.github.solfreaks:feedback:2.7.1")
+    implementation("com.github.solfreaks:feedback:2.7.2")
 }
 ```
 
 Groovy equivalent:
 
 ```groovy
-implementation 'com.github.solfreaks:feedback:2.7.1'
+implementation 'com.github.solfreaks:feedback:2.7.2'
 ```
 
 See the [JitPack badge](https://jitpack.io/#solfreaks/feedback) at the top for the latest version.
 
 ### Local module / AAR (dev fallback)
 
-For active SDK development you can point at a local module (`include(":feedbacksdk")`) or an assembled AAR (`./gradlew :feedbacksdk:assembleRelease` → `feedbacksdk/build/outputs/aar/feedbacksdk-release.aar`). Remember to pull in the transitive deps yourself (Retrofit, OkHttp, play-services-auth, Material).
+For active SDK development you can point at a local module (`include(":feedbacksdk")`) or an assembled AAR (`./gradlew :feedbacksdk:assembleRelease` → `feedbacksdk/build/outputs/aar/feedbacksdk-release.aar`). Remember to pull in the transitive deps yourself (Retrofit, OkHttp, Credential Manager + googleid, Material).
 
 ## Quick Start
 
